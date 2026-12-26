@@ -445,7 +445,7 @@ const fitView=()=>{camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect
 addEventListener('resize',fitView);fitView();
 addEventListener('orientationchange',()=>setTimeout(fitView,300)); // iOS báo kích thước mới trễ
 window.visualViewport?.addEventListener('resize',fitView);
-addEventListener('gesturestart',e=>e.preventDefault(),{passive:false}); // chặn chụm phóng to trên Safari
+for(const type of['gesturestart','gesturechange','gestureend'])addEventListener(type,e=>e.preventDefault(),{passive:false}); // chặn cử chỉ nhiều ngón trên Safari
 
 const lam=c=>new THREE.MeshLambertMaterial({color:c});
 function add(geo,mat,x,y,z,parent=scene){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);parent.add(m);return m}
@@ -1573,7 +1573,10 @@ function setTip(x,y){
  const l=Math.hypot(x,y),m=.6;if(l>m){x*=m/l;y*=m/l}
  ox=x;oy=y;$('dot').style.left=50+x*50+'%';$('dot').style.top=50-y*50+'%';
 }
-let touch=matchMedia('(pointer:coarse)').matches,drag=null,holdT=0,chargeT=0,lx=0,ly=0; // lx, ly: góc xoay nhìn thêm khi đang ngắm
+let touch=matchMedia('(pointer:coarse)').matches,drag=null,holdT=0,chargeT=0,lx=0,ly=0,multiTouch=false;const touchPointers=new Set(); // lx, ly: góc xoay nhìn thêm khi đang ngắm
+addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;touchPointers.add(e.pointerId);if(touchPointers.size>1){multiTouch=true;drag=null;clearTimeout(holdT);cancel();e.preventDefault()}},true);
+for(const type of['pointerup','pointercancel'])addEventListener(type,e=>{if(e.pointerType!=='touch')return;touchPointers.delete(e.pointerId);if(!touchPointers.size)multiTouch=false},true);
+addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false,capture:true});
 const cv=renderer.domElement;
 function aimAt(x,z){const b=balls[turn];if(Math.hypot(b.x-x,b.z-z)>.02)aim=Math.atan2(b.x-x,b.z-z)}
 function enterAim(msg){
@@ -1595,13 +1598,14 @@ function charge(){if(state==='aim'&&!charging&&!chalkT){charging=true;chargeT=0}
 function release(){if(!charging)return;charging=false;if(power<.03)return;state='strike';strike=0}
 function cancel(){charging=false;power=0}
 cv.addEventListener('pointerdown',e=>{
- if(state==='menu'||(e.button!==0&&e.button!==2))return;
- drag={r:e.button===2,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);
+ if(multiTouch||state==='menu'||(e.button!==0&&e.button!==2))return;
+ if(drag)return;
+ drag={id:e.pointerId,r:e.button===2,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);
  drag.x0=e.clientX;drag.y0=e.clientY;clearTimeout(holdT);
  if(!drag.r&&e.pointerType!=='touch')holdT=setTimeout(()=>{if(drag&&!drag.r&&!drag.moved){charge();drag.hold=charging}},300);
 });
 cv.addEventListener('pointermove',e=>{
- if(!drag)return;
+ if(!drag||multiTouch||e.pointerId!==drag.id)return;
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
  if(state==='lobby'){heroTurn+=dx*.01;return}
  if(drag.r){ // chuột phải: xoay màn hình, không đổi hướng đánh
@@ -1614,8 +1618,9 @@ cv.addEventListener('pointermove',e=>{
  if(state==='aim'){if(!charging)lx=ly=0,aim-=dx*(keys.ShiftLeft?.0005:.0035)}
  else if(state!=='strike'){yaw-=dx*.004*cfg.rotate;pitch=clamp(pitch-dy*.004*cfg.rotate,-1.3,.8)}
 });
-cv.addEventListener('pointerup',()=>{clearTimeout(holdT);if(drag&&drag.hold)release();drag=null});
-cv.addEventListener('pointercancel',()=>{clearTimeout(holdT);if(drag&&drag.hold)cancel();drag=null});
+cv.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;clearTimeout(holdT);if(drag.hold)release();drag=null});
+cv.addEventListener('pointercancel',e=>{if(!drag||e.pointerId!==drag.id)return;clearTimeout(holdT);if(drag.hold)cancel();drag=null});
+cv.addEventListener('lostpointercapture',e=>{if(drag&&e.pointerId===drag.id){clearTimeout(holdT);drag=null}});
 cv.addEventListener('wheel',e=>{if(state==='aim'&&!charging)aim-=Math.sign(e.deltaY)*.004},{passive:true});
 addEventListener('contextmenu',e=>{e.preventDefault()});
 addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return; // đang gõ tên thì không điều khiển game
@@ -1844,12 +1849,13 @@ function useTouch(){touch=true;document.body.classList.add('touch')}
 if(touch)useTouch();
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touch){useTouch();applyLayout()}},true);
 function press(el,down,up,lost=up){
- el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);down(e)});
+ el.addEventListener('pointerdown',e=>{if(multiTouch)return;e.preventDefault();el.setPointerCapture(e.pointerId);down(e)});
  el.addEventListener('pointerup',up);
  for(const n of['pointercancel','lostpointercapture'])el.addEventListener(n,lost);
 }
 const joy={x:0,y:0};
 function joyMove(e){
+ if(multiTouch)return;
  const r=$('joy').getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width*.34),y=(e.clientY-r.top-r.height/2)/(r.height*.34);
  const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}else if(l<.15)x=y=0;
  joy.x=x;joy.y=y;$('knob').style.transform=`translate(${x*$('joy').offsetWidth*.31}px,${y*$('joy').offsetWidth*.31}px)`;
