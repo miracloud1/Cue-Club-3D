@@ -1169,6 +1169,10 @@ dress(hero,worn);showCoins();
 
 // ---------- Ghép trận người thật (PeerJS: hai máy nối thẳng với nhau) ----------
 const SLOT='bida3bi-vn-v1-',SLOTS=6,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ICE_CONFIG={iceServers:[
+ {urls:'stun:stun.l.google.com:19302'},
+ {urls:['turn:eu-0.turn.peerjs.com:3478','turn:eu-0.turn.peerjs.com:3478?transport=tcp','turn:us-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478?transport=tcp'],username:'peerjs',credential:'peerjsp'}
+],iceCandidatePoolSize:4,sdpSemantics:'unified-plan'};
 let net=null;
 function note(t){say(t);$('msg').classList.toggle('note',!!t)}
 function netSend(d){try{net&&net.conn&&net.conn.send(d)}catch(e){}}
@@ -1178,8 +1182,8 @@ function netClose(){
  setTimeout(()=>s.peers.forEach(p=>p.destroy()),300);
 }
 const openPeer=id=>new Promise((ok,fail)=>{
- const p=id?new Peer(id):new Peer();
- const bad=e=>{clearTimeout(t);p.destroy();fail(e)},t=setTimeout(()=>bad({type:'timeout'}),8000);
+ const p=new Peer(id||undefined,{config:ICE_CONFIG});
+ const bad=e=>{clearTimeout(t);p.destroy();fail(e)},t=setTimeout(()=>bad({type:'timeout'}),12000);
  p.on('error',bad);
  p.once('open',()=>{clearTimeout(t);p.off('error',bad);p.on('error',()=>{});ok(p)});
 });
@@ -1189,10 +1193,11 @@ const tryJoin=(peer,id)=>new Promise(ok=>{ // hỏi người đang chờ ở ch�
  if(!c)return ok(null);
  let done=false;
  const end=d=>{if(done)return;done=true;clearTimeout(t);peer.off('error',miss);if(!d)c.close();ok(d?{c,d}:null)};
- const miss=e=>{if(e.type==='peer-unavailable'&&e.message.endsWith(id))end()},t=setTimeout(()=>end(),7000);
+ const miss=e=>{if(e.type==='peer-unavailable')end()},t=setTimeout(()=>end(),12000);
  peer.on('error',miss);
  c.on('open',()=>c.send({t:'hi',id:pid,rp,name:myName(),look:worn,toc,bet:+$('bet').value}));
  c.on('data',d=>end(d&&d.t==='welcome'?d:null));
+ c.on('error',e=>{if(e.type==='peer-unavailable'||e.type==='network'||e.type==='webrtc')end()});
  c.on('close',()=>end());
 });
 // ---------- Bảng xếp hạng người chơi thật ----------
