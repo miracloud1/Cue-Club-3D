@@ -119,10 +119,11 @@ body.edit #tip,body.edit #tip *{touch-action:none}
 #sizeNow{align-self:center;min-width:52px;text-align:center;font-weight:700}
 body.edit .picked{outline:3px solid #4cd964!important}
 body.edit #tAim{display:grid!important;right:calc(130px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
-body.edit #side{display:flex!important}body.edit #bMode,body.edit #bRoom,body.edit #kind{display:flex!important}
-#start .camera-opt{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;width:min(270px,82vw);text-align:left}
-#start .camera-opt input{grid-column:1/-1;width:100%;margin:2px 0;accent-color:var(--gold);touch-action:pan-x;-webkit-appearance:slider-horizontal;appearance:auto}
-#start .camera-opt small{grid-column:1/-1;opacity:.7;font-size:11px}
+#camSettings{position:absolute;top:48px;right:0;width:min(250px,78vw);display:grid;gap:8px;padding:10px 12px;background:#0b1410f2}
+#camSettings[hidden]{display:none}
+#camSettings .camera-opt{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;text-align:left;font-size:12px}
+#camSettings .camera-opt input{grid-column:1/-1;width:100%;margin:2px 0;accent-color:var(--gold);touch-action:pan-x;-webkit-appearance:slider-horizontal;appearance:auto}
+#camSettings .camera-opt small{grid-column:1/-1;opacity:.7;font-size:11px}
 /* Xu, tủ đồ, cửa hàng */
 #coins{top:10px;right:calc(64px + env(safe-area-inset-right));z-index:4;height:38px;display:flex;align-items:center;gap:6px;white-space:nowrap;border-color:var(--gold);color:var(--gold)}
 #shop{top:58px;right:calc(10px + env(safe-area-inset-right));z-index:4;width:min(300px,calc(100vw - 20px));max-height:calc(100% - 68px);overflow:auto;background:#0b1410f5}
@@ -304,6 +305,7 @@ body.touch #tip{top:calc(56px + var(--st))}
  <button id="bFull" title="Toàn màn hình (F)" aria-label="Toàn màn hình (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
  <button id="bKeys" title="Chỉnh nút" aria-label="Chỉnh nút"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
  </div>
+ <div id="camSettings" class="box" hidden><label class="camera-opt"><span>Tốc độ xoay camera</span><b id="rotateVal">100%</b><input id="rotateSpeed" type="range" min="50" max="200" step="10" value="100" aria-label="Tốc độ xoay camera"><small>Độ mượt camera</small><input id="cameraSmooth" type="range" min="2" max="18" step="1" value="9" aria-label="Độ mượt camera"><small id="smoothVal">50% · dịu hơn ← → bám nhanh hơn</small></label></div>
 </div>
 <div id="power"><b id="pct">0%</b><div id="bar"><div id="fill"></div></div></div>
 <div id="tip" class="box"><div id="ball" title="Điểm chạm bi cái"><div id="safe"></div><div id="dot"></div></div></div>
@@ -337,7 +339,6 @@ body.touch #tip{top:calc(56px + var(--st))}
  <p>Đánh bi cái chạm cả hai bi còn lại là được 1 điểm, không cần chạm băng.<br>Quả đề-pa phải chạm bi đỏ trước, rồi mới được chạm bi vàng.<br>Ghi điểm được đánh tiếp, trượt thì đổi lượt.<br>Đầu cơ mòn lơ sau mỗi cú: nhớ bôi lơ, chạm ngoài vòng đỏ dễ xịt cơ.</p>
  <label>Thắng khi đạt <select id="target"><option>5</option><option selected>10</option><option>20</option></select> điểm</label>
  <label>Cược <select id="bet"><option value="10" selected>10 xu mỗi trận</option><option value="0">Không cược</option></select></label>
- <label class="camera-opt"><span>Tốc độ xoay camera</span><b id="rotateVal">100%</b><input id="rotateSpeed" type="range" min="50" max="200" step="10" value="100" aria-label="Tốc độ xoay camera"><small>Độ mượt camera</small><input id="cameraSmooth" type="range" min="2" max="18" step="1" value="9" aria-label="Độ mượt camera"><small id="smoothVal">50% · dịu hơn ← → bám nhanh hơn</small></label>
  <label>Đối thủ <select id="mode"><option value="net" selected>🏆 Đấu Rank (người thật)</option><option value="r">Máy ngẫu nhiên</option><option value="1">Máy dễ</option><option value="2">Máy vừa</option><option value="3">Máy khó</option><option value="0">2 người chung máy</option></select></label>
  <button id="bStart">Xong</button>
 </div>
@@ -1633,23 +1634,30 @@ $('roomId').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('bJoin').clic
 $('bCopy').onclick=()=>{const no=()=>roomUI('Không sao chép được, hãy ghi lại ID.');navigator.clipboard?navigator.clipboard.writeText(net.room).then(()=>roomUI('Đã sao chép ID.'),no):no()};
 
 // ---------- Bạn bè ----------
-var U='bida3bi-user-',up=null,upBusy=false,friends=load('bida-ban',{}),online={},frTimer=0,delId='';
+var U='bida3bi-user-',up=null,upPromise=null,friends=load('bida-ban',{}),online={},frTimer=0,delId='';
 const saveF=()=>{try{localStorage.setItem('bida-ban',JSON.stringify(friends))}catch(e){}};
 const meInfo=()=>({name:short(myName()),rp});
 const frNote=t=>{$('frMsg').textContent=t};
 async function goOnline(){ // giữ một kết nối theo ID để nhận kết bạn và lời mời
- if(upBusy||!window.Peer)return;
- if(up&&!up.destroyed){if(up.disconnected)up.reconnect();return}
- upBusy=true;
- try{up=await openPeer(U+pid);up.on('connection',c=>c.on('data',d=>hear(c,d)))}catch(e){up=null}
- upBusy=false;
+ if(!window.Peer)return null;
+ if(up&&!up.destroyed&&!up.disconnected)return up;
+ if(up){try{up.destroy()}catch(e){}up=null}
+ if(upPromise)return upPromise;
+ upPromise=(async()=>{
+  try{const p=await openPeer(U+pid);up=p;p.on('connection',c=>{c.on('data',d=>hear(c,d));c.on('error',()=>c.close())});return p}
+  catch(e){up=null;return null}
+ })();
+ try{return await upPromise}finally{upPromise=null}
 }
-const tell=(id,msg,wait=6000)=>new Promise(ok=>{
- const c=up&&!up.destroyed&&!up.disconnected&&up.connect(U+id,{reliable:true});
- if(!c)return ok(null);
- const end=d=>{clearTimeout(t);ok(d);setTimeout(()=>c.close(),300)},t=setTimeout(()=>end(null),wait);
- c.on('open',()=>c.send({...msg,...meInfo()}));c.on('data',end);c.on('close',()=>end(null));
-});
+async function tell(id,msg,wait=8000){
+ const p=await goOnline();if(!p||p.destroyed||p.disconnected)return null;
+ let c;try{c=p.connect(U+id,{reliable:true})}catch(e){return null}if(!c)return null;
+ return new Promise(ok=>{
+  let done=false;
+  const end=d=>{if(done)return;done=true;clearTimeout(t);ok(d||null);setTimeout(()=>{try{c.close()}catch(e){}},300)},t=setTimeout(()=>end(null),wait);
+  c.on('open',()=>{try{c.send({...msg,...meInfo()})}catch(e){end(null)}});c.on('data',end);c.on('error',()=>end(null));c.on('close',()=>end(null));
+ });
+}
 function ask(text,yes,no){
  $('askT').textContent=text;$('ask').hidden=false;
  const end=f=>{clearTimeout(t);$('ask').hidden=true;f()},t=setTimeout(()=>end(no),28000);
@@ -1681,7 +1689,7 @@ async function addF(){
  if(id.length!==8)return frNote('ID gồm 8 chữ số.');
  if(id===pid)return frNote('Đó là ID của bạn.');
  if(friends[id])return frNote('Hai bạn đã là bạn bè.');
- await goOnline();frNote('Đã gửi, chờ bạn ấy đồng ý…');
+ const p=await goOnline();if(!p)return frNote('Không mở được kết nối. Hãy kiểm tra mạng rồi thử lại.');frNote('Đã gửi, chờ bạn ấy đồng ý…');
  const r=await tell(id,{t:'add'},30000);
  if(r&&r.t==='yes'){friends[id]=cleanRow({n:r.name,rp:r.rp});online[id]=true;saveF();drawF();$('frId').value='';frNote('Đã kết bạn.')}
  else frNote(r?(r.t==='no'?'Bạn ấy đã từ chối.':'Bạn ấy đang bận, thử lại sau.'):'Không gửi được. Bạn ấy cần đang mở game.');
@@ -1719,7 +1727,8 @@ $('bFind').onclick=()=>{
  if(!finding){try{ac=ac||new AudioContext()}catch(e){}if(touch)goLandscape();startFind()}
  else if(finding<findFor){finding=0;netClose();roomUI()}
 };
-function showMenu(open){$('menu').hidden=!open;$('bMenu').setAttribute('aria-expanded',open)}
+function inMatch(){return ['walk','aim','strike','roll','think','wait','aiAim'].includes(state)}
+function showMenu(open){$('menu').hidden=!open;$('camSettings').hidden=!open;$('bKeys').hidden=!inMatch();$('bMenu').setAttribute('aria-expanded',open)}
 $('bMenu').onclick=()=>showMenu($('menu').hidden);
 $('menu').onclick=()=>{if(!editing)showMenu(false)};
 cv.addEventListener('pointerdown',()=>showMenu(false));
@@ -1800,7 +1809,7 @@ $('bRotate').hidden=!(document.documentElement.requestFullscreen&&screen.orienta
 function syncPad(){if(editing)return;$('tAim').hidden=state!=='walk'||!!seat;$('actPad').hidden=!(state==='aim'||state==='strike')}
 
 // ---------- Chỉnh nút ----------
-const ITEMS=['joy','tAim','tHit','tStop','tUp','tip','bChalk','bDrink','bSit','bSmoke','bMenu','bNew','bCam','bSnd','bMusic','bFull','bKeys','bFind','bMode','bRoom','bShirt','bEmote','bShop','bRules','bRank','bFr','kindRank','kindCasual'],ACTS={KeyW:'Đi tới',KeyS:'Đi lùi',KeyA:'Sang trái',KeyD:'Sang phải',KeyE:'Đánh / ngồi / tủ lạnh',Space:'Đánh',KeyQ:'Hủy lực',KeyC:'Đổi góc camera',KeyF:'Toàn màn hình'};
+const ITEMS=['joy','tAim','tHit','tStop','tUp','tip','bChalk','bDrink','bSit','bSmoke'],ACTS={KeyW:'Đi tới',KeyS:'Đi lùi',KeyA:'Sang trái',KeyD:'Sang phải',KeyE:'Đánh / ngồi / tủ lạnh',Space:'Đánh',KeyQ:'Hủy lực',KeyC:'Đổi góc camera',KeyF:'Toàn màn hình'};
 const defKeys=()=>Object.fromEntries(Object.keys(ACTS).map(a=>[a,a]));
 let cfg={};try{cfg=JSON.parse(localStorage.getItem('bida-nut'))||{}}catch(e){}
 cfg.keys=Object.assign(defKeys(),cfg.keys);cfg.pos=cfg.pos||{};cfg.k=cfg.k||1;cfg.size=cfg.size||{};cfg.rotate=clamp(+cfg.rotate||1,.5,2);cfg.smooth=clamp(+cfg.smooth||9,2,18); // cỡ nút và chuyển động camera
@@ -1843,12 +1852,12 @@ addEventListener('keydown',e=>{
  if(c!=='Escape'){const other=Object.keys(ACTS).find(a=>cfg.keys[a]===c);if(other)cfg.keys[other]=cfg.keys[waiting];cfg.keys[waiting]=c;save()}
  waiting='';for(const k in keys)keys[k]=false;showKeys();
 },true);
-let editHidden=null;
+let editHidden=null,editMenuHidden=false;
 function setEdit(on){
  if(editing===on)return;
  editing=on;moving=null;picked='';
- if(on){editHidden=new Map(ITEMS.map(id=>[id,$(id).hidden]));for(const id of ITEMS)$(id).hidden=false;$('actPad').hidden=false;showMenu(true)}
- else{for(const[id,hidden]of editHidden||[])$(id).hidden=hidden;editHidden=null;showMenu(false)}
+ if(on){editHidden=new Map(ITEMS.map(id=>[id,$(id).hidden]));editMenuHidden=$('bMenu').hidden;for(const id of ITEMS)$(id).hidden=false;$('actPad').hidden=false;$('bMenu').hidden=true;showMenu(false)}
+ else{for(const[id,hidden]of editHidden||[])$(id).hidden=hidden;editHidden=null;$('bMenu').hidden=editMenuHidden;showMenu(false)}
  document.body.classList.toggle('edit',on);$('editBar').hidden=!on;cancel();mark();applyLayout();
 }
 $('editBar').onclick=e=>{
@@ -1866,7 +1875,7 @@ for(const type of['pointerdown','click'])addEventListener(type,e=>{
 },true);
 addEventListener('pointermove',e=>{if(moving){cfg.pos[moving]=[clamp(e.clientX/innerWidth,.08,.92),clamp(e.clientY/innerHeight,.12,.88)];applyLayout()}});
 for(const type of['pointerup','pointercancel'])addEventListener(type,()=>{if(moving){moving=null;save()}});
-$('bKeys').onclick=()=>{if(touch)setEdit(true);else{$('keyPanel').hidden=false;showKeys()}};
+$('bKeys').onclick=()=>{if(touch){if(inMatch())setEdit(true);else say('Vào trận để chỉnh nút điều khiển.')}else{$('keyPanel').hidden=false;showKeys()}};
 cameraSettingsUI();applyLayout();showKeys();
 
 // ---------- Vòng lặp ----------
@@ -1921,21 +1930,23 @@ function updateCue(){
   cue.lookAt(camera.localToWorld(tmp.set(.34,-.4,.05)));
  }
 }
-let wakeLock=null,wakePending=false,wakeFailed=false;
+let wakeLock=null,wakePending=false,wakeRetryAt=0;
 async function syncWakeLock(){
- const active=touch&&!['menu','lobby','over'].includes(state)&&document.visibilityState==='visible';
- if(!active){const old=wakeLock;wakeLock=null;wakeFailed=false;if(old)try{await old.release()}catch(e){}return}
- if(!navigator.wakeLock||wakeLock||wakePending||wakeFailed)return;
+ const active=inMatch()&&document.visibilityState==='visible';
+ if(!active){const old=wakeLock;wakeLock=null;wakeRetryAt=0;if(old)try{await old.release()}catch(e){}return}
+ if(!navigator.wakeLock||wakeLock||wakePending||Date.now()<wakeRetryAt)return;
  wakePending=true;
- try{const lock=await navigator.wakeLock.request('screen');if(!touch||['menu','lobby','over'].includes(state)||document.visibilityState!=='visible')await lock.release();else{wakeLock=lock;lock.addEventListener('release',()=>{if(wakeLock===lock)wakeLock=null})}}
- catch(e){wakeFailed=true}finally{wakePending=false}
+ try{const lock=await navigator.wakeLock.request('screen');if(!inMatch()||document.visibilityState!=='visible')await lock.release();else{wakeLock=lock;lock.addEventListener('release',()=>{if(wakeLock===lock)wakeLock=null})}}
+ catch(e){wakeRetryAt=Date.now()+5000}finally{wakePending=false}
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wakeFailed=false;syncWakeLock()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wakeRetryAt=0;syncWakeLock()});
+addEventListener('pointerup',()=>{if(inMatch()&&document.visibilityState==='visible')syncWakeLock()},true);
 let last=performance.now(),acc=0;
 const portrait=matchMedia('(orientation:portrait)');
 function loop(now){
  requestAnimationFrame(loop);
  const dt=Math.min((now-last)/1000,.05);last=now;
+ syncWakeLock();
  if(touch&&portrait.matches){if(charging)cancel();joy.x=joy.y=0;drag=null;return} // cầm dọc: tạm dừng
  if(state!=='menu'&&state!=='lobby'&&state!=='aim'&&(state!=='strike'||isAI())){walk(dt);collideTable()}
  netPump();
