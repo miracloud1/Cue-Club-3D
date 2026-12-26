@@ -46,6 +46,11 @@ async function handler(request, env) {
     const admin = await env.DB.prepare("SELECT 1 FROM users WHERE role='admin' LIMIT 1").first();
     return json({setupNeeded: !admin});
   }
+  if (path === '/api/game' && request.method === 'GET' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
+    if (!await getUser(request, env)) return fail(401, 'auth');
+    const id = env.GAME_MATCH.idFromName('cue-club-global-matchmaker');
+    return env.GAME_MATCH.get(id).fetch(request);
+  }
   if (path === '/api/register' && request.method === 'POST') {
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
     if (!await rateLimit(env, 'register:' + await digest(ip), 8, 3600)) return fail(429, 'too_many');
@@ -90,6 +95,54 @@ async function handler(request, env) {
     return json({ok:true}, 200, {'set-cookie':'cue_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax'});
   }
   const user = await getUser(request, env); if (!user) return fail(401, 'auth');
+  if (path === '/api/friends' && request.method === 'GET') {
+    const rows = await env.DB.prepare('SELECT u.username,u.display_name,u.player_id,u.rank_points,u.wins,u.last_seen,u.game_state FROM friends f JOIN users u ON u.user_id=f.friend_id WHERE f.user_id=? ORDER BY u.display_name COLLATE NOCASE').bind(user.user_id).all();
+    return json({friends:rows.results.map(x=>({username:x.username,name:x.display_name,pid:x.player_id,rp:x.rank_points,wins:x.wins,online:x.last_seen>now-90&&x.game_state!=='offline'}))});
+  }
+  if (path === '/api/friends/import' && request.method === 'POST') {
+    let body;try{body=await request.json()}catch{return fail(400,'invalid')}
+    const ids=Array.isArray(body.pids)?body.pids.slice(0,200):[];
+    for(const pid of ids){if(!/^\d{8}$/.test(String(pid))||String(pid)===user.player_id)continue;const other=await env.DB.prepare('SELECT user_id FROM users WHERE player_id=?').bind(String(pid)).first();if(!other)continue;await env.DB.prepare('INSERT OR IGNORE INTO friends(user_id,friend_id,created_at) VALUES(?,?,?)').bind(user.user_id,other.user_id,now).run();await env.DB.prepare('INSERT OR IGNORE INTO friends(user_id,friend_id,created_at) VALUES(?,?,?)').bind(other.user_id,user.user_id,now).run();}
+    return json({ok:true});
+  }
+  if (path === '/api/friends/remove' && request.method === 'POST') {
+    let body; try { body=await request.json(); } catch { return fail(400,'invalid'); }
+    const other=await env.DB.prepare('SELECT user_id FROM users WHERE player_id=?').bind(String(body.pid||'')).first();
+    if(other){await env.DB.prepare('DELETE FROM friends WHERE user_id=? AND friend_id=?').bind(user.user_id,other.user_id).run();await env.DB.prepare('DELETE FROM friends WHERE user_id=? AND friend_id=?').bind(other.user_id,user.user_id).run();}
+    return json({ok:true});
+  }
+  if (path === '/api/mail/inbox' && request.method === 'GET') {
+    const rows=await env.DB.prepare("SELECT i.id,i.kind,i.room_code,i.created_at,u.username,u.display_name,u.player_id,u.rank_points FROM inbox i JOIN users u ON u.user_id=i.sender_id WHERE i.receiver_id=? AND i.status='pending' AND i.expires_at>? ORDER BY i.created_at DESC LIMIT 50").bind(user.user_id,now).all();
+    return json({items:rows.results.map(x=>({id:x.id,kind:x.kind,roomCode:x.room_code,createdAt:x.created_at,username:x.username,name:x.display_name,pid:x.player_id,rp:x.rank_points}))});
+  }
+  if (path === '/api/mail/send' && request.method === 'POST') {
+    if(!await rateLimit(env,'mail:'+user.user_id,20,3600))return fail(429,'too_many');
+    let body;try{body=await request.json()}catch{return fail(400,'invalid')}
+    const kind=body.kind,toPid=String(body.toPid||''),room=String(body.room||'');
+    if(!['friend','invite'].includes(kind)||!/^\d{8}$/.test(toPid))return fail(400,'invalid');
+    if(kind==='invite'&&!/^\d{6}$/.test(room))return fail(400,'invalid');
+    const target=await env.DB.prepare('SELECT user_id FROM users WHERE player_id=?').bind(toPid).first();if(!target)return fail(404,'player');
+    if(target.user_id===user.user_id)return fail(400,'self');
+    if(kind==='invite'&&!await env.DB.prepare('SELECT 1 FROM friends WHERE user_id=? AND friend_id=?').bind(user.user_id,target.user_id).first())return fail(403,'friend');
+    if(kind==='friend'&&await env.DB.prepare('SELECT 1 FROM friends WHERE user_id=? AND friend_id=?').bind(user.user_id,target.user_id).first())return json({ok:true,existing:true});
+    const existing=await env.DB.prepare("SELECT id FROM inbox WHERE sender_id=? AND receiver_id=? AND kind=? AND status='pending' AND expires_at>? LIMIT 1").bind(user.user_id,target.user_id,kind,now).first();
+    if(existing)return json({ok:true,id:existing.id,existing:true});
+    const inserted=await env.DB.prepare("INSERT INTO inbox(sender_id,receiver_id,kind,room_code,status,created_at,expires_at) VALUES(?,?,?,?, 'pending',?,?)").bind(user.user_id,target.user_id,kind,kind==='invite'?room:null,now,now+180).run();
+    return json({ok:true,id:inserted.meta.last_row_id},201);
+  }
+  if (path === '/api/mail/respond' && request.method === 'POST') {
+    let body;try{body=await request.json()}catch{return fail(400,'invalid')}
+    const id=Math.floor(Number(body.id)),accept=body.action==='accept';
+    if(!id||!['accept','decline'].includes(body.action))return fail(400,'invalid');
+    const mail=await env.DB.prepare("SELECT id,sender_id,receiver_id,kind,room_code FROM inbox WHERE id=? AND receiver_id=? AND status='pending' AND expires_at>?").bind(id,user.user_id,now).first();
+    if(!mail)return fail(404,'expired');
+    await env.DB.prepare('UPDATE inbox SET status=? WHERE id=?').bind(accept?'accepted':'declined',id).run();
+    if(accept&&mail.kind==='friend'){
+      await env.DB.prepare('INSERT OR IGNORE INTO friends(user_id,friend_id,created_at) VALUES(?,?,?)').bind(mail.sender_id,mail.receiver_id,now).run();
+      await env.DB.prepare('INSERT OR IGNORE INTO friends(user_id,friend_id,created_at) VALUES(?,?,?)').bind(mail.receiver_id,mail.sender_id,now).run();
+    }
+    return json({ok:true,kind:mail.kind,roomCode:mail.room_code});
+  }
   if (path === '/api/profile' && request.method === 'PUT') {
     let body; try { body = await request.json(); } catch { return fail(400, 'invalid'); }
     const name = cleanName(body.name), rp = Math.max(0,Math.min(99999,Math.floor(Number(body.rp)||0))), wins = Math.max(0,Math.min(999999,Math.floor(Number(body.wins)||0)));
@@ -118,3 +171,68 @@ export default {
     return env.ASSETS.fetch(request);
   }
 };
+
+export class GameMatch {
+  constructor(state, env) { this.state = state; this.env = env; this.queue = []; this.rooms = new Map(); }
+  send(rec, data) {
+    try { if (rec?.ws?.readyState === 1) rec.ws.send(JSON.stringify(data)); } catch {}
+  }
+  fetch(request) {
+    if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response('WebSocket required', {status:426});
+    const pair = new WebSocketPair(), client = pair[0], ws = pair[1]; ws.accept();
+    const rec = {ws, room:null, other:null, info:null, closed:false};
+    ws.addEventListener('message', event => this.message(rec, event.data));
+    ws.addEventListener('close', () => this.remove(rec));
+    ws.addEventListener('error', () => this.remove(rec));
+    return new Response(null, {status:101, webSocket:client});
+  }
+  message(rec, raw) {
+    if (rec.closed || typeof raw !== 'string' || raw.length > 64000) return;
+    let msg; try { msg = JSON.parse(raw); } catch { return; }
+    if (!rec.room) {
+      if (msg.t !== 'join' || rec.info) return;
+      rec.info = {
+        name:String(msg.info?.name || 'Người chơi').slice(0,40),
+        pid:String(msg.info?.pid || '').slice(0,16),
+        rp:Math.max(0,Math.min(99999,Number(msg.info?.rp)||0)),
+        target:[5,10,20].includes(Number(msg.info?.target))?Number(msg.info.target):10,
+        look:String(msg.info?.look || '').slice(0,40), toc:msg.info?.toc || {}, bet:!!msg.info?.bet
+      };
+      if (msg.mode === 'rank') {
+        while (this.queue.length && this.queue[0].closed) this.queue.shift();
+        const waiting = this.queue.shift();
+        if (!waiting) { this.queue.push(rec); this.send(rec,{t:'waiting'}); return; }
+        return this.pair(waiting,rec,'rank-'+crypto.randomUUID(),false);
+      }
+      if (msg.mode === 'create') {
+        let code; do { code = String(100000 + Math.floor(Math.random()*900000)); } while (this.rooms.has(code));
+        rec.room=code;rec.host=true;this.rooms.set(code,{host:rec,guest:null,privateRoom:true});
+        return this.send(rec,{t:'created',code});
+      }
+      if (msg.mode === 'join' && /^\d{6}$/.test(String(msg.code || ''))) {
+        const room=this.rooms.get(String(msg.code));
+        if (!room || !room.privateRoom || room.guest) return this.send(rec,{t:'error',error:'room'});
+        return this.pair(room.host,rec,String(msg.code),true);
+      }
+      return this.send(rec,{t:'error',error:'mode'});
+    }
+    if (rec.other && !rec.other.closed) this.send(rec.other,{t:'game',data:msg});
+  }
+  pair(a,b,code,privateRoom) {
+    a.room=b.room=code;a.other=b;b.other=a;
+    const room={host:a,guest:b,privateRoom};this.rooms.set(code,room);
+    const target=a.info.target;
+    this.send(a,{t:'matched',privateRoom,code:privateRoom?code:null,me:0,target,opponent:b.info});
+    this.send(b,{t:'matched',privateRoom,code:privateRoom?code:null,me:1,target,opponent:a.info});
+  }
+  remove(rec) {
+    if (rec.closed) return; rec.closed=true;
+    this.queue=this.queue.filter(x=>x!==rec);
+    if (rec.room) {
+      const room=this.rooms.get(rec.room);
+      if (room && (room.host===rec || room.guest===rec)) this.rooms.delete(rec.room);
+      const other=rec.other;rec.other=null;
+      if (other && !other.closed) { other.other=null;other.room=null;this.send(other,{t:'bye'}); }
+    }
+  }
+}

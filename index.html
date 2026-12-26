@@ -44,7 +44,7 @@ canvas{display:block;touch-action:none;cursor:ew-resize}
 .p{opacity:.45;border-bottom:3px solid transparent}.p.on{opacity:1;border-color:var(--gold)}
 .p b{font-size:28px;margin-left:8px}
 #msg{top:76px;left:50%;transform:translateX(-50%);text-align:center}
-#tools{z-index:4}#menu{display:flex;gap:6px}#menu[hidden]{display:none}
+#tools{z-index:4}#menu{display:grid;grid-template-columns:repeat(4,40px);gap:6px;align-items:center;justify-items:center;padding:8px;border:1px solid var(--line);border-radius:14px;background:#0b1410ed;box-shadow:0 10px 30px #0008}#menu[hidden]{display:none}
 #menu button{width:40px;height:40px;padding:9px;border-radius:50%}
 #menu svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #bMusic .x{display:none}#bMusic.off .x{display:inline}
@@ -133,11 +133,17 @@ body.edit #tip,body.edit #tip *{touch-action:none}
 #sizeNow{align-self:center;min-width:52px;text-align:center;font-weight:700}
 body.edit .picked{outline:3px solid #4cd964!important}
 body.edit #tAim{display:grid!important;right:calc(130px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
-#camSettings{position:absolute;top:48px;right:0;width:min(250px,78vw);display:grid;gap:8px;padding:10px 12px;background:#0b1410f2}
+#camSettings{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:18px;background:#0009}
 #camSettings[hidden]{display:none}
-#camSettings .camera-opt{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;text-align:left;font-size:12px}
+#camSettings .camera-card{width:min(330px,100%);display:grid;gap:10px;padding:16px;border:1px solid #ffffff38;border-radius:16px;background:#101b15;box-shadow:0 20px 65px #000b}
+#camSettings header{display:flex;align-items:center;justify-content:space-between;font-weight:800}
+#camSettings header button{width:36px;height:36px;padding:0;font-size:22px}
+#camSettings .camera-opt{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;text-align:left;font-size:13px}
 #camSettings .camera-opt input{grid-column:1/-1;width:100%;margin:2px 0;accent-color:var(--gold);touch-action:pan-x;-webkit-appearance:slider-horizontal;appearance:auto}
 #camSettings .camera-opt small{grid-column:1/-1;opacity:.7;font-size:11px}
+#menu #bLogout{grid-column:span 2;width:100%;height:40px;padding:5px 10px;border-radius:9px;background:#56352c;color:#ffe5d9;font-size:11px;white-space:nowrap}
+#menu #bCamSettings{background:#244536}
+body.touch #menu #bLogout{width:auto;min-width:78px;height:42px;padding:5px 9px;border-radius:9px;font-size:11px}
 /* Xu, tủ đồ, cửa hàng */
 #coins{top:10px;right:calc(64px + env(safe-area-inset-right));z-index:4;height:38px;display:flex;align-items:center;gap:6px;white-space:nowrap;border-color:var(--gold);color:var(--gold)}
 #shop{top:58px;right:calc(10px + env(safe-area-inset-right));z-index:4;width:min(300px,calc(100vw - 20px));max-height:calc(100% - 68px);overflow:auto;background:#0b1410f5}
@@ -222,6 +228,18 @@ body.lobby #kind button[aria-pressed=true]{background:var(--gold);color:#14100a;
 #frL u{width:9px;height:9px;flex:none;border-radius:50%;background:#6b7a73}#frL u.on{background:#4cd964}
 #frL button:disabled{opacity:.4}
 #frL li.none{display:block;text-align:center;opacity:.6;padding-top:10px}
+#bInbox{position:fixed;top:calc(82px + var(--st));left:calc(10px + env(safe-area-inset-left));z-index:6;padding:8px 12px;border:1px solid #ffffff38;border-radius:12px;background:#173326;color:#eaf5e8;font-size:12px;font-weight:800;box-shadow:0 4px 18px #0006}
+#bInbox[hidden],#inboxPanel[hidden]{display:none}
+#inboxCount{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:5px;padding:0 5px;border-radius:99px;background:var(--gold);color:#14100a;font-size:11px}
+#inboxPanel{position:fixed;top:calc(122px + var(--st));left:calc(10px + env(safe-area-inset-left));z-index:7;width:min(340px,calc(100vw - 20px));max-height:calc(100dvh - 145px - var(--st));overflow:auto;padding:12px;background:#101d17;border:1px solid #ffffff36;border-radius:16px;box-shadow:0 14px 40px #000a}
+#inboxPanel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#inboxList{display:grid;gap:8px;list-style:none}
+#inboxList li{padding:10px;border:1px solid var(--line);border-radius:10px;background:#ffffff08}
+#inboxList p{font-weight:700;font-size:13px;margin-bottom:8px}
+#inboxList .row{display:flex;gap:8px}
+#inboxList .row button{flex:1}
+#inboxList .accept{background:#4e8d52;border-color:#8dd486}
+#inboxEmpty{text-align:center;padding:12px;color:#b8c3bb;font-size:12px}
 #ask{top:50%;left:50%;translate:-50% -50%;z-index:8;width:min(300px,92vw);padding:16px;text-align:center;background:#101d17;box-shadow:0 0 0 100vmax #000a}
 #ask p{margin-bottom:12px;font-size:16px}
 @media(min-width:561px) and (max-width:760px){body.lobby #side{display:grid;grid-template-columns:repeat(3,62px)}}
@@ -246,7 +264,7 @@ body.touch #tip{top:calc(56px + var(--st))}
 @media(min-width:900px) and (min-height:650px){
  body.touch :is(#card,#side,#bMode,#bRoom,#kind,#bFind){zoom:1.35}
  body.touch #score{font-size:18px}body.touch .p b{font-size:28px}
- body.touch #bMenu,body.touch #menu button{width:52px;height:52px}
+ body.touch #bMenu,body.touch #menu button{width:52px;height:52px}body.touch #menu{grid-template-columns:repeat(4,52px)}body.touch #menu #bLogout{width:100%;height:42px;padding:5px 9px;border-radius:9px;font-size:11px}
  body.touch #coins{height:48px;right:calc(76px + env(safe-area-inset-right))}
  body.touch #msg{top:calc(72px + var(--st));font-size:15px}
  body.touch #face{width:120px;height:120px}
@@ -319,10 +337,11 @@ body.touch #tip{top:calc(56px + var(--st))}
  <button id="bMusic" title="Nhạc nền" aria-label="Nhạc nền"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="x" d="M3 3l18 18"/></svg></button>
  <button id="bFull" title="Toàn màn hình (F)" aria-label="Toàn màn hình (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
  <button id="bKeys" title="Chỉnh nút" aria-label="Chỉnh nút"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button>
+ <button id="bCamSettings" title="Cài đặt camera" aria-label="Cài đặt camera"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
  <button id="bLogout" title="Đăng xuất" aria-label="Đăng xuất">Đăng xuất</button>
  </div>
- <div id="camSettings" class="box" hidden><label class="camera-opt"><span>Tốc độ xoay camera</span><b id="rotateVal">100%</b><input id="rotateSpeed" type="range" min="50" max="200" step="10" value="100" aria-label="Tốc độ xoay camera"><small>Độ mượt camera</small><input id="cameraSmooth" type="range" min="2" max="18" step="1" value="9" aria-label="Độ mượt camera"><small id="smoothVal">50% · dịu hơn ← → bám nhanh hơn</small></label></div>
 </div>
+<div id="camSettings" hidden><div class="camera-card"><header><span>Điều chỉnh camera</span><button id="camClose" aria-label="Đóng">×</button></header><label class="camera-opt"><span>Tốc độ xoay camera</span><b id="rotateVal">100%</b><input id="rotateSpeed" type="range" min="50" max="200" step="10" value="100" aria-label="Tốc độ xoay camera"><small>Độ mượt camera</small><input id="cameraSmooth" type="range" min="2" max="18" step="1" value="9" aria-label="Độ mượt camera"><small id="smoothVal">50% · dịu hơn ← → bám nhanh hơn</small></label></div></div>
 <div id="power"><b id="pct">0%</b><div id="bar"><div id="fill"></div></div></div>
 <div id="tip" class="box"><div id="ball" title="Điểm chạm bi cái"><div id="safe"></div><div id="dot"></div></div></div>
 <div id="help" class="box">
@@ -392,6 +411,8 @@ body.touch #tip{top:calc(56px + var(--st))}
  <small id="frMsg" role="status"></small>
  <ol id="frL"></ol>
 </div>
+<button id="bInbox" hidden>Hộp thư <i id="inboxCount">0</i></button>
+<section id="inboxPanel" hidden aria-label="Hộp thư lời mời"><header><b>Hộp thư</b><button id="inboxClose" aria-label="Đóng">×</button></header><div id="inboxEmpty">Chưa có lời mời mới.</div><ol id="inboxList"></ol></section>
 <div id="ask" class="box" role="alertdialog" hidden><p id="askT"></p><div class="row"><button id="askN">Từ chối</button><button id="askY">Đồng ý</button></div></div>
 <button id="bFind" hidden></button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1198,6 +1219,7 @@ function netSend(d){try{net&&net.conn&&net.conn.send(d)}catch(e){}}
 function netClose(){
  const s=net;if(!s)return;
  netSend({t:'bye'});net=null;clearInterval(s.timer);
+ if(s.socket&&s.socket.readyState<2)setTimeout(()=>{try{s.socket.close()}catch(e){}},150);
  setTimeout(()=>s.peers.forEach(p=>p.destroy()),300);
 }
 const openPeer=id=>new Promise((ok,fail)=>{
@@ -1260,32 +1282,42 @@ const hello=(s,c)=>c.on('data',d=>{ // chủ phòng đón khách
  s.bet=+$('bet').value>0&&d.bet>0;c.send({t:'welcome',id:pid,rp,name:myName(),target,look:worn,toc,bet:s.bet});s.look=d.look,s.toc=d.toc;s.opp=d;
  matched(s,c,0,d.name,target);
 });
+function relayConn(ws){
+ const handlers={};
+ return {on(type,fn){handlers[type]=fn;return this},send(data){if(ws.readyState===1)ws.send(JSON.stringify(data))},close(){try{ws.close()}catch(e){}},data(d){handlers.data&&handlers.data(d)},closed(){handlers.close&&handlers.close()}};
+}
+function gameSocket(s,mode,code=''){
+ return new Promise((resolve,reject)=>{
+  const proto=location.protocol==='https:'?'wss:':'ws:',ws=new WebSocket(proto+'//'+location.host+'/api/game'),conn=relayConn(ws);
+  s.socket=ws;let settled=false;
+  const finish=(err,value)=>{if(settled)return;settled=true;clearTimeout(timer);err?reject(err):resolve(value)};
+  const timer=setTimeout(()=>{finish(new Error('timeout'));try{ws.close()}catch(e){}},mode==='rank'?120000:20000);
+  ws.addEventListener('open',()=>ws.send(JSON.stringify({t:'join',mode,code,info:{pid,name:myName(),rp,look:worn,toc,bet:+$('bet').value>0,target:+$('target').value}})));
+  ws.addEventListener('message',event=>{
+   let d;try{d=JSON.parse(event.data)}catch(e){return}
+   if(d.t==='waiting'){note('Đang chờ người chơi Rank…');return}
+   if(d.t==='created'){
+    s.room=d.code;s.host=true;roomUI('Gửi ID này cho bạn. Đang chờ bạn vào…');return finish(null,{created:true,code:d.code});
+   }
+   if(d.t==='error'){
+    const er=new Error(d.error||'network');finish(er);return;
+   }
+   if(d.t==='matched'){
+    s.room=d.privateRoom?d.code:'';s.host=!!d.privateRoom&&d.me===0;s.opp=d.opponent;s.look=d.opponent.look;s.toc=d.opponent.toc;s.bet=!!d.opponent.bet;
+    if(d.privateRoom)$('room').hidden=true;
+    matched(s,conn,d.me,d.opponent.name,d.target);note('');return finish(null,{matched:true,code:d.code});
+   }
+   if(d.t==='game')conn.data(d.data);
+   else if(d.t==='bye')lost(s);
+  });
+  ws.addEventListener('error',()=>finish(new Error('network')));
+  ws.addEventListener('close',()=>{if(!settled)finish(new Error('closed'));else if(net===s)lost(s);conn.closed()});
+ });
+}
 async function netFind(){
- netClose();
- const s=net={peers:[],conn:null,inbox:[],last:0},stop=()=>net!==s||!!s.conn;
- try{
-  const guest=await openPeer();
-  if(net!==s)return guest.destroy();
-  s.peers.push(guest);
-  let host=null,mine=SLOTS+1;
-  while(!stop()){
-   for(let n=1;n<mine&&n<=SLOTS;n++){ // ưu tiên vào chỗ người đang chờ
-    const r=await tryJoin(guest,SLOT+n);
-    if(stop()){if(r)r.c.close();return}
-    if(r){if(host)host.destroy();s.look=r.d.look,s.toc=r.d.toc;s.opp=r.d;s.bet=!!r.d.bet;return matched(s,r.c,1,r.d.name,r.d.target)}
-   }
-   for(let n=1;!host&&n<=SLOTS;n++){ // chưa có ai: tự giữ một chỗ và chờ
-    try{host=await openPeer(SLOT+n)}catch(e){if(e.type!=='unavailable-id')throw e;continue}
-    if(net!==s)return host.destroy();
-    mine=n;s.peers.push(host);
-    host.on('connection',c=>hello(s,c));
-   }
-   await sleep(4000+Math.random()*3000);
-  }
- }catch(e){
-  if(stop())return;
-  netClose();finding=0;note('Không kết nối được máy chủ ghép trận. Kiểm tra mạng rồi thử lại.');
- }
+ netClose();const s=net={peers:[],conn:null,inbox:[],last:0};
+ try{await gameSocket(s,'rank')}
+ catch(e){if(net!==s)return;netClose();finding=0;note('Không kết nối được ghép trận. Hãy tải lại game hoặc kiểm tra mạng.');}
 }
 function matched(s,c,idx,name,target){
  s.conn=c;me=idx;oppName=limitName(name).trim()||'Đối thủ';s.target=[5,10,20].includes(target)?target:10;
@@ -1374,7 +1406,8 @@ function startFind(){
 function updateLobby(dt){
  const lobby=state==='lobby';
  if(!lobby&&!$('shop').hidden)closeShop();
- if(!lobby)$('room').hidden=$('rank').hidden=$('fr').hidden=true;
+ if(!lobby){$('room').hidden=$('rank').hidden=$('fr').hidden=true;$('inboxPanel').hidden=true}
+ $('bInbox').hidden=!lobby;
  document.body.classList.toggle('lobby',lobby);document.body.classList.toggle('over',state==='over');
  const b=$('bFind'),t=state==='over'?'Về sảnh':!finding?'BẮT ĐẦU':finding<findFor?net&&net.room?(net.host?'Phòng '+net.room:'Đang vào phòng')+' ✕':'Đang ghép '+Math.floor(finding/60)+':'+String(Math.floor(finding%60)).padStart(2,'0')+' ✕':'✔ '+short(oppName);
  if(!editing)b.hidden=!(lobby||state==='over');if(b.textContent!==t)b.textContent=t;
@@ -1612,7 +1645,6 @@ $('bChalk').onclick=useChalk;
 const ROOM='bida3bi-phong-';
 function roomUI(msg=''){const id=net&&net.host?net.room:'';$('roomCode').textContent=id;$('roomHave').hidden=!id;$('roomMsg').textContent=msg}
 async function enterRoom(code){ // code rỗng = tạo phòng mới
- if(!window.Peer)return roomUI('Không tải được thư viện, hãy tải lại trang.');
  try{ac=ac||new AudioContext()}catch(e){}
  if(touch)goLandscape();
  netClose();note('');
@@ -1620,21 +1652,10 @@ async function enterRoom(code){ // code rỗng = tạo phòng mới
  me=0;oppName='Đối thủ';matchMode=2;finding=.001;findFor=1e9;
  roomUI(code?'Đang vào phòng…':'Đang tạo phòng…');
  try{
-  const p=await openPeer(code?null:ROOM+s.room);
-  if(net!==s)return p.destroy();
-  s.peers.push(p);
-  if(code){
-   const r=await tryJoin(p,ROOM+code);
-   if(net!==s)return;
-   if(!r)throw 0;
-   s.look=r.d.look,s.toc=r.d.toc;s.opp=r.d;s.bet=!!r.d.bet;return matched(s,r.c,1,r.d.name,r.d.target);
-  }
-  p.on('connection',c=>hello(s,c));
-  p.on('disconnected',()=>{if(net===s&&!s.conn&&!p.destroyed)p.reconnect()}); // điện thoại chuyển app rồi quay lại
-  roomUI('Gửi ID này cho bạn. Đang chờ bạn vào…');
+  await gameSocket(s,code?'join':'create',code||'');
  }catch(e){
   if(net!==s)return;
-  netClose();finding=0;roomUI(e===0?'Không vào được. Kiểm tra ID, có thể phòng đã đóng.':'Không kết nối được máy chủ, hãy thử lại.');
+  netClose();finding=0;roomUI(e.message==='room'?'Không tìm thấy phòng hoặc phòng đã có người. Kiểm tra ID.':'Không kết nối được máy chủ, hãy thử lại.');
  }
 }
 $('kind').onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -1652,7 +1673,7 @@ $('roomId').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('bJoin').clic
 $('bCopy').onclick=()=>{const no=()=>roomUI('Không sao chép được, hãy ghi lại ID.');navigator.clipboard?navigator.clipboard.writeText(net.room).then(()=>roomUI('Đã sao chép ID.'),no):no()};
 
 // ---------- Bạn bè ----------
-var U='bida3bi-user-',up=null,upPromise=null,friends=load('bida-ban',{}),online={},frTimer=0,delId='';
+var U='bida3bi-user-',up=null,upPromise=null,friends=load('bida-ban',{}),online={},frTimer=0,delId='',inboxItems=[],inboxSeq=0;
 const saveF=()=>{try{localStorage.setItem('bida-ban',JSON.stringify(friends))}catch(e){}};
 const meInfo=()=>({name:short(myName()),rp});
 const frNote=t=>{$('frMsg').textContent=t};
@@ -1681,6 +1702,27 @@ function ask(text,yes,no){
  const end=f=>{clearTimeout(t);$('ask').hidden=true;f()},t=setTimeout(()=>end(no),28000);
  $('askY').onclick=()=>end(yes);$('askN').onclick=()=>end(no);
 }
+function drawInbox(){
+ $('inboxCount').textContent=String(inboxItems.length);$('inboxEmpty').hidden=!!inboxItems.length;
+ $('inboxList').innerHTML=inboxItems.map(x=>{const friend=x.kind==='friend'||x.d?.t==='add',name=x.name||x.who?.n||'Người chơi',id=x.id;return '<li><p>'+esc(name)+(friend?' muốn kết bạn với bạn':' mời bạn vào chơi')+'</p><div class="row"><button class="accept" data-inbox-yes="'+id+'">Đồng ý</button><button data-inbox-no="'+id+'">Từ chối</button></div></li>'}).join('');
+}
+function receiveInbox(c,d,who){
+ const item={id:'peer-'+(++inboxSeq),c,d,who,kind:d.t==='add'?'friend':'invite'};inboxItems.push(item);drawInbox();$('inboxPanel').hidden=false;
+ item.timer=setTimeout(()=>decideInbox(item.id,false),150000);
+}
+async function decideInbox(id,yes){
+ const at=inboxItems.findIndex(x=>String(x.id)===String(id));if(at<0)return;
+ const item=inboxItems[at];
+ if(item.server){
+  try{await authApi('/api/mail/respond','POST',{id:item.id,action:yes?'accept':'decline'})}catch(e){frNote('Lời mời đã hết hạn. Hãy nhờ bạn gửi lại.');await refreshInbox();return}
+ }else{try{item.c.send({t:yes?'yes':'no',...meInfo()})}catch(e){}}
+ inboxItems.splice(at,1);clearTimeout(item.timer);drawInbox();
+ if(yes&&item.kind==='friend'){
+  const idFriend=item.pid||String(item.c?.peer||'').slice(U.length);friends[idFriend]=cleanRow({n:item.name||item.who?.n,rp:item.rp||item.who?.rp});saveF();drawF();frNote('Đã chấp nhận lời mời kết bạn.');checkF();
+ }
+ if(yes&&item.kind==='invite'){$('fr').hidden=true;$('inboxPanel').hidden=true;enterRoom(item.roomCode||item.d?.room)}
+}
+async function refreshInbox(){if(!authUser)return;try{const old=inboxItems.filter(x=>!x.server);const data=await authApi('/api/mail/inbox');inboxItems=[...old,...data.items.map(x=>({...x,server:true}))];drawInbox();if(data.items.length&&state==='lobby')$('inboxPanel').hidden=false}catch(e){}}
 function hear(c,d){
  const id=String(c.peer).slice(U.length);
  if(c.peer!==U+id||!/^\d{8}$/.test(id)||!d)return;
@@ -1688,9 +1730,8 @@ function hear(c,d){
  const accept=()=>{friends[id]=who;saveF();drawF()};
  if(friends[id]){accept();if(d.t==='ping')return reply('pong');if(d.t==='add')return reply('yes')}
  if(d.t!=='add'&&(d.t!=='invite'||!friends[id]))return;
- if(state!=='lobby'||finding||!$('ask').hidden)return reply('busy');
- if(d.t==='add')ask(who.n+' muốn kết bạn với bạn',()=>{accept();reply('yes')},()=>reply('no'));
- else if(/^\d{6}$/.test(d.room))ask(who.n+' mời bạn vào chơi',()=>{reply('yes');$('fr').hidden=true;enterRoom(d.room)},()=>reply('no'));
+ if(state!=='lobby'||finding)return reply('busy');
+ if(d.t==='add'||(d.t==='invite'&&/^\d{6}$/.test(d.room)))receiveInbox(c,d,who);
 }
 function drawF(){
  const list=Object.entries(friends).map(([id,o])=>[id,cleanRow(o)]).sort((a,b)=>!!online[b[0]]-!!online[a[0]]);
@@ -1698,28 +1739,24 @@ function drawF(){
   return '<li><u class="'+(on?'on':'')+'"></u>'+badge(c)+'<span>'+esc(o.n)+'<small>'+id+(on?' · đang mở game':' · ngoại tuyến')+'</small></span><button data-i="'+id+'"'+(on?'':' disabled')+'>Mời</button><button data-x="'+id+'" aria-label="Xóa bạn">'+(delId===id?'Xóa?':'✕')+'</button></li>'}).join('')||'<li class="none">Chưa có bạn nào. Gửi ID của bạn cho bạn bè nhé.</li>';
 }
 async function checkF(){
- await goOnline();
- await Promise.all(Object.keys(friends).map(async id=>{const r=await tell(id,{t:'ping'});online[id]=!!r;if(r&&friends[id])friends[id]=cleanRow({n:r.name,rp:r.rp})}));
- saveF();drawF();
+ try{const data=await authApi('/api/friends');friends={};online={};for(const f of data.friends){friends[f.pid]=cleanRow({n:f.name,rp:f.rp});online[f.pid]=f.online}saveF();drawF()}catch(e){drawF()}
 }
 async function addF(){
  const id=$('frId').value.replace(/\D/g,'');
  if(id.length!==8)return frNote('ID gồm 8 chữ số.');
  if(id===pid)return frNote('Đó là ID của bạn.');
  if(friends[id])return frNote('Hai bạn đã là bạn bè.');
- const p=await goOnline();if(!p)return frNote('Không mở được kết nối. Hãy kiểm tra mạng rồi thử lại.');frNote('Đã gửi, chờ bạn ấy đồng ý…');
- const r=await tell(id,{t:'add'},30000);
- if(r&&r.t==='yes'){friends[id]=cleanRow({n:r.name,rp:r.rp});online[id]=true;saveF();drawF();$('frId').value='';frNote('Đã kết bạn.')}
- else frNote(r?(r.t==='no'?'Bạn ấy đã từ chối.':'Bạn ấy đang bận, thử lại sau.'):'Không gửi được. Bạn ấy cần đang mở game.');
+ frNote('Đang gửi lời mời…');
+ try{const r=await authApi('/api/mail/send','POST',{toPid:id,kind:'friend'});$('frId').value='';frNote(r.existing?'Đã có lời mời hoặc hai bạn đã là bạn.':'Đã gửi lời mời. Bạn ấy sẽ thấy trong Hộp thư.');refreshInbox()}
+ catch(e){frNote(e.status===404?'Không tìm thấy tài khoản với ID này.':e.status===429?'Bạn gửi nhiều lời mời quá nhanh. Thử lại sau.':'Không gửi được lời mời. Hãy thử lại.')}
 }
 async function invite(id){
  if(state!=='lobby')return;
  $('fr').hidden=true;
  await enterRoom('');
  const code=net&&net.host&&net.room;if(!code)return;
- note('Đã mời, đang chờ trả lời…');
- const r=await tell(id,{t:'invite',room:code},30000);
- if((!r||r.t!=='yes')&&net&&net.room===code&&!net.conn){netClose();finding=0;note(r&&r.t==='no'?'Bạn ấy đã từ chối.':'Bạn ấy đang bận hoặc không trả lời.')}
+ try{await authApi('/api/mail/send','POST',{toPid:id,kind:'invite',room:code});note('Đã gửi lời mời vào Hộp thư của bạn ấy. Đang chờ vào phòng…')}
+ catch(e){netClose();finding=0;note('Không gửi được lời mời. Hãy thử lại.')}
 }
 const copyId=()=>{if(navigator.clipboard)navigator.clipboard.writeText(pid).then(()=>frNote('Đã sao chép ID.'),()=>{})};
 $('myId').textContent='ID: '+pid;$('frMe').textContent=pid;
@@ -1729,6 +1766,9 @@ $('bFr').onclick=()=>{
  clearInterval(frTimer);frTimer=setInterval(()=>{$('fr').hidden?clearInterval(frTimer):checkF()},10000);
 };
 $('frX').onclick=()=>{$('fr').hidden=true};
+$('bInbox').onclick=()=>{$('inboxPanel').hidden=!$('inboxPanel').hidden};
+$('inboxClose').onclick=()=>{$('inboxPanel').hidden=true};
+$('inboxList').onclick=e=>{const y=e.target.closest('[data-inbox-yes]'),n=e.target.closest('[data-inbox-no]');if(y)decideInbox(y.dataset.inboxYes,true);if(n)decideInbox(n.dataset.inboxNo,false)};
 $('frAdd').onclick=addF;
 $('frId').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')addF()};
 $('frL').onclick=e=>{const{i,x}=e.target.dataset;
@@ -1746,10 +1786,13 @@ $('bFind').onclick=()=>{
  else if(finding<findFor){finding=0;netClose();roomUI()}
 };
 function inMatch(){return ['walk','aim','strike','roll','think','wait','aiAim'].includes(state)}
-function showMenu(open){$('menu').hidden=!open;$('camSettings').hidden=!open;$('bKeys').hidden=!inMatch();$('bMenu').setAttribute('aria-expanded',open)}
+function showMenu(open){$('menu').hidden=!open;$('bKeys').hidden=!inMatch();$('bMenu').setAttribute('aria-expanded',open)}
 $('bMenu').onclick=()=>showMenu($('menu').hidden);
 $('menu').onclick=()=>{if(!editing)showMenu(false)};
 cv.addEventListener('pointerdown',()=>showMenu(false));
+$('bCamSettings').onclick=e=>{e.stopPropagation();showMenu(false);$('camSettings').hidden=false};
+$('camClose').onclick=()=>{$('camSettings').hidden=true};
+$('camSettings').onclick=e=>{if(e.target===$('camSettings'))$('camSettings').hidden=true};
 $('bNew').onclick=()=>{$('start').style.display='none';toLobby()};
 $('bCam').onclick=()=>{view=(view+1)%3;say('Góc nhìn thứ nhất: '+['đứng thẳng','hơi cúi','cúi thấp'][view])};
 // ---------- Nhạc nền chill (tự tạo bằng WebAudio, không cần tệp nhạc) ----------
@@ -2037,6 +2080,7 @@ async function acceptAccount(u,fromRegister=false){
  if(!fromRegister){u={...u,rp:Math.max(+u.rp||0,localRp),wins:Math.max(+u.wins||0,localWins)}}
  authUser=u;saveAccountLocal(u);authScreen.hidden=true;authMessage('');
  if(needsSync)queueAccountSync();
+ try{await authApi('/api/friends/import','POST',{pids:Object.keys(friends)});await checkF();await refreshInbox()}catch(e){}
  await sendPresence();
 }
 $('authSwitch').onclick=()=>authFormMode(authMode==='login'?'register':'login');
@@ -2066,6 +2110,7 @@ $('bLogout').onclick=async()=>{
  authUser=null;authScreen.hidden=false;$('authUsername').value='';$('authPassword').value='';authFormMode('login');
 };
 setInterval(sendPresence,20000);
+setInterval(refreshInbox,8000);
 addEventListener('pagehide',()=>{if(authUser)fetch('/api/presence',{method:'PUT',keepalive:true,credentials:'same-origin',headers:{'content-type':'application/json'},body:'{"state":"offline"}'})});
 setTimeout(()=>{$('splash').classList.add('ready');setTimeout(()=>{$('splash').classList.add('hide');setTimeout(()=>{$('splash').remove();authBoot()},450)},320)},650);
 </script>

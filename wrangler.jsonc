@@ -14,5 +14,13 @@
       "database_id": "cfcb195e-5169-4f8a-8897-79d4f2f5f5e1",
       "migrations_dir": "migrations"
     }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "GAME_MATCH", "class_name": "GameMatch" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v2", "new_sqlite_classes": ["GameMatch"] }
   ]
 }
