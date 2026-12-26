@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c8f2c5"><title>Admin · Cue Club</title>
+<style>
+:root{color-scheme:dark;--bg:#101914;--panel:#182720;--line:#ffffff20;--green:#bbf399;--gold:#f0c36b;--muted:#aebbb2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -30%,#315342,var(--bg) 60%);color:#f4f3e9;font:15px/1.5 system-ui,sans-serif;min-height:100vh;padding:24px}
+main{width:min(960px,100%);margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 22px}h1{font-size:clamp(23px,5vw,34px);margin:0;color:var(--green)}header p{margin:2px 0;color:var(--muted);font-size:13px}
+button{border:1px solid var(--line);border-radius:10px;background:#263a2e;color:#fff;padding:9px 13px;font:inherit;font-weight:700;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.stat,.row{border:1px solid var(--line);border-radius:14px;background:#15221bdc}.stat{padding:15px}.stat b{display:block;font-size:27px;color:var(--green)}.stat span{font-size:12px;color:var(--muted)}
+#list{display:grid;gap:10px}.row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 14px}.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#c8f2c5,#4c9874);color:#153121;font-weight:900}.name{min-width:0}.name strong{display:block;overflow-wrap:anywhere}.name small{display:block;color:var(--muted);overflow-wrap:anywhere}.detail{text-align:right;font-size:12px;color:var(--muted)}.detail b{display:block;color:#fff;font-size:13px}.live{color:#a7f187}.playing{color:var(--gold)}#message{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px;text-align:center;color:var(--muted)}#error{color:#ffc1a7;text-align:center;margin:18px}a{color:var(--green)}
+@media(max-width:540px){body{padding:16px}.stats{gap:7px}.stat{padding:10px}.row{grid-template-columns:40px minmax(0,1fr);gap:10px;padding:11px}.avatar{width:38px;height:38px}.detail{grid-column:2;text-align:left;display:flex;gap:12px;flex-wrap:wrap}.detail b{display:inline}}
+</style>
+</head>
+<body><main>
+<header><div><h1>Cue Club · Admin</h1><p id="updated">Đang kết nối…</p></div><button id="logout">Đăng xuất</button></header>
+<section class="stats"><div class="stat"><b id="online">—</b><span>Đang hoạt động</span></div><div class="stat"><b id="playing">—</b><span>Đang trong trận</span></div><div class="stat"><b id="total">—</b><span>Tổng tài khoản</span></div></section>
+<div id="error" hidden></div><section id="list"></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tiers=[[0,'Đồng','#b9773f'],[100,'Bạc','#8fa3ad'],[250,'Vàng','#e8b430'],[450,'Bạch Kim','#3bbfb2'],[700,'Kim Cương','#4a9dff'],[1000,'Cao Thủ','#b36bff'],[1400,'Thách Đấu','#ff5252']];
+async function load(){try{const r=await fetch('/api/admin/players',{credentials:'same-origin',cache:'no-store'});if(r.status===401||r.status===403){$('list').innerHTML='<div id="message">Bạn cần đăng nhập bằng tài khoản quản trị. <a href="/">Mở Cue Club</a></div>';return}if(!r.ok)throw Error('Không tải được dữ liệu.');const d=await r.json();const playing=d.active.filter(x=>x.game_state==='playing').length;$('online').textContent=d.active.length;$('playing').textContent=playing;$('total').textContent=d.total;$('updated').textContent='Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN');$('error').hidden=true;if(!d.active.length){$('list').innerHTML='<div id="message">Chưa có người chơi hoạt động trong 90 giây gần đây.</div>';return}$('list').innerHTML=d.active.map(p=>{const points=Number(p.rank_points)||0;const tier=[...tiers].reverse().find(t=>points>=t[0])||tiers[0];const status=p.game_state==='playing'?'Đang chơi':'Đang ở sảnh';return '<article class="row"><div class="avatar">'+esc((p.display_name||p.username).slice(0,1).toUpperCase())+'</div><div class="name"><strong>'+esc(p.display_name)+'</strong><small>@'+esc(p.username)+' · ID '+esc(p.player_id)+'</small></div><div class="detail"><b class="'+(p.game_state==='playing'?'playing':'live')+'">'+status+'</b><span>'+esc(tier[1])+' · '+points+' điểm</span><span> · Cấp '+(1+(Number(p.wins)/3|0))+' · '+Number(p.wins)+' trận thắng</span></div></article>'}).join('')}
+catch(e){$('error').hidden=false;$('error').textContent=e.message}}
+$('logout').onclick=async()=>{try{await fetch('/api/logout',{method:'POST',credentials:'same-origin'})}finally{location.href='/'}};
+load();setInterval(load,15000);
+</script></body></html>

@@ -1,7 +1,18 @@
 {
   "name": "cue-club",
+  "main": "worker.js",
   "compatibility_date": "2026-12-26",
   "assets": {
-    "directory": "."
-  }
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cue-club-accounts",
+      "database_id": "cfcb195e-5169-4f8a-8897-79d4f2f5f5e1",
+      "migrations_dir": "migrations"
+    }
+  ]
 }
