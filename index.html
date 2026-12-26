@@ -78,11 +78,11 @@ body.touch #bChalk{top:102px;min-width:0;padding:6px 12px;font-size:14px}
 #pad{position:fixed;inset:0;pointer-events:none}
 body.touch #pad{display:block}#pad [hidden]{display:none}
 #joy,.tb{position:absolute;pointer-events:auto;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;border-radius:50%}
-#joy{left:calc(20px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:128px;height:128px;background:#ffffff33;border:2px solid #ffffffb0}
-#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#ffffffdd;box-shadow:0 2px 8px #0006;pointer-events:none}
-.tb{display:grid;place-items:center;width:56px;height:56px;padding:0}
+#joy{left:calc(20px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:104px;height:104px;background:#ffffff33;border:2px solid #ffffffb0}
+#knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:#ffffffdd;box-shadow:0 2px 8px #0006;pointer-events:none}
+.tb{display:grid;place-items:center;width:48px;height:48px;padding:0}
 .tb svg{width:52%;height:52%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;pointer-events:none}
-#tHit,#tAim{right:calc(20px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:92px;height:92px}
+#tHit,#tAim{right:calc(20px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:72px;height:72px}
 #tStop{right:calc(126px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
 #tUp{right:calc(38px + env(safe-area-inset-right));bottom:calc(120px + env(safe-area-inset-bottom))}
 body.touch button:not(#bStart){background:#0a1812a8;color:#fff;border:1.5px solid #ffffffbf;box-shadow:0 2px 8px #0005}
@@ -112,12 +112,17 @@ body.touch #start{gap:8px;padding:10px;overflow:auto}
 #editBar{top:10px;display:flex;gap:10px}#editBar button{width:44px;height:44px;padding:0;border-radius:50%;font-size:20px}
 #keyPanel{top:50%;transform:translate(-50%,-50%);display:grid;grid-template-columns:auto auto;gap:6px 16px;align-items:center;max-height:94%;overflow:auto;background:#0b1410f2}
 #editBar[hidden],#keyPanel[hidden]{display:none}
-body.edit #score,body.edit #msg,body.edit #tAim{display:none!important}
+body.edit #score,body.edit #msg{display:none!important}
 body.edit #actPad[hidden]{display:block!important}
 body.edit #joy,body.edit .tb,body.edit #tip{outline:2px dashed #ffd54a;outline-offset:3px;cursor:move}
 body.edit #tip,body.edit #tip *{touch-action:none}
 #sizeNow{align-self:center;min-width:52px;text-align:center;font-weight:700}
 body.edit .picked{outline:3px solid #4cd964!important}
+body.edit #tAim{display:grid!important;right:calc(130px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
+body.edit #side{display:flex!important}body.edit #bMode,body.edit #bRoom,body.edit #kind{display:flex!important}
+#start .camera-opt{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;width:min(270px,82vw);text-align:left}
+#start .camera-opt input{grid-column:1/-1;width:100%;margin:2px 0;accent-color:var(--gold);touch-action:pan-x;-webkit-appearance:slider-horizontal;appearance:auto}
+#start .camera-opt small{grid-column:1/-1;opacity:.7;font-size:11px}
 /* Xu, tủ đồ, cửa hàng */
 #coins{top:10px;right:calc(64px + env(safe-area-inset-right));z-index:4;height:38px;display:flex;align-items:center;gap:6px;white-space:nowrap;border-color:var(--gold);color:var(--gold)}
 #shop{top:58px;right:calc(10px + env(safe-area-inset-right));z-index:4;width:min(300px,calc(100vw - 20px));max-height:calc(100% - 68px);overflow:auto;background:#0b1410f5}
@@ -142,9 +147,9 @@ body.touch button .ic:not(.wi){display:none}
 body.touch button .wi{display:block;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
 body.touch #bMenu{width:42px;height:42px;border-radius:50%}
 body.touch .tb svg{stroke-width:2.2;stroke-linejoin:round}
-#acts button:not([hidden]){display:grid;place-items:center;width:52px;height:52px;padding:0;border-radius:50%}
+#acts button:not([hidden]){display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%}
 #acts svg,body.touch #bChalk svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-body.touch #bChalk:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border-radius:50%;background:#0a1812a8!important;color:#fff!important;border:1.5px solid #ffffffbf;line-height:1}
+body.touch #bChalk:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border-radius:50%;background:#0a1812a8!important;color:#fff!important;border:1.5px solid #ffffffbf;line-height:1}
 body.touch #bChalk svg{width:26px;height:26px}
 #bChalk small{font-size:10px;font-weight:700;pointer-events:none}
 /* Phòng riêng */
@@ -332,6 +337,7 @@ body.touch #tip{top:calc(56px + var(--st))}
  <p>Đánh bi cái chạm cả hai bi còn lại là được 1 điểm, không cần chạm băng.<br>Quả đề-pa phải chạm bi đỏ trước, rồi mới được chạm bi vàng.<br>Ghi điểm được đánh tiếp, trượt thì đổi lượt.<br>Đầu cơ mòn lơ sau mỗi cú: nhớ bôi lơ, chạm ngoài vòng đỏ dễ xịt cơ.</p>
  <label>Thắng khi đạt <select id="target"><option>5</option><option selected>10</option><option>20</option></select> điểm</label>
  <label>Cược <select id="bet"><option value="10" selected>10 xu mỗi trận</option><option value="0">Không cược</option></select></label>
+ <label class="camera-opt"><span>Tốc độ xoay camera</span><b id="rotateVal">100%</b><input id="rotateSpeed" type="range" min="50" max="200" step="10" value="100" aria-label="Tốc độ xoay camera"><small>Độ mượt camera</small><input id="cameraSmooth" type="range" min="2" max="18" step="1" value="9" aria-label="Độ mượt camera"><small id="smoothVal">50% · dịu hơn ← → bám nhanh hơn</small></label>
  <label>Đối thủ <select id="mode"><option value="net" selected>🏆 Đấu Rank (người thật)</option><option value="r">Máy ngẫu nhiên</option><option value="1">Máy dễ</option><option value="2">Máy vừa</option><option value="3">Máy khó</option><option value="0">2 người chung máy</option></select></label>
  <button id="bStart">Xong</button>
 </div>
@@ -361,7 +367,7 @@ body.touch #tip{top:calc(56px + var(--st))}
   </div>
  </div>
 </div>
-<div id="kind" role="group" aria-label="Chế độ đấu"><button data-k="rank"><svg class="ri" viewBox="0 0 32 32" aria-hidden="true"><use href="#w-cup"/></svg>Đấu Rank</button><button data-k="casual"><svg class="ri" viewBox="0 0 32 32" aria-hidden="true"><use href="#w-bot"/></svg>Đấu thường</button></div>
+<div id="kind" role="group" aria-label="Chế độ đấu"><button id="kindRank" data-k="rank"><svg class="ri" viewBox="0 0 32 32" aria-hidden="true"><use href="#w-cup"/></svg>Đấu Rank</button><button id="kindCasual" data-k="casual"><svg class="ri" viewBox="0 0 32 32" aria-hidden="true"><use href="#w-bot"/></svg>Đấu thường</button></div>
 <div id="fr" class="box" hidden>
  <div class="row"><b>Bạn bè</b><button id="frX" aria-label="Đóng">✕</button></div>
  <div class="row"><span>ID của bạn: <b id="frMe"></b></span><button id="frCopy">Sao chép</button></div>
@@ -623,7 +629,7 @@ function useSmoke(){
 function updateSmoke(dt){
  if(mySmoke&&(!canSit()||drinkT||chalkT||(mySmoke+=dt)>13.5))mySmoke=0;
  myRig.visible=!!mySmoke;
- const b=$('bSmoke');b.hidden=!canSit();b.classList.toggle('on',!!mySmoke);
+ const b=$('bSmoke');if(!editing)b.hidden=!canSit();b.classList.toggle('on',!!mySmoke);
  if(!mySmoke)return;
  const c=mySmoke%4.5,w=clamp(Math.min(c/.7,(2.5-c)/.6),0,1);
  myRig.position.set(mix(-.19,-.035,w),mix(-.12,-.1,w),mix(-.42,-.28,w));
@@ -747,7 +753,7 @@ function updateFridge(dt){
   if(t>2.6){drinkT=0;fOpen=false;say('Đã khát quá! 🥤')}
  }
  hand.visible=drinkT>0;
- const b=$('bDrink');b.hidden=!near||drinkT>0;setIcon(b,fOpen?'drink':'fridge',fOpen?'Uống nước ngọt':'Mở tủ lạnh');
+ const b=$('bDrink');if(!editing)b.hidden=!near||drinkT>0;setIcon(b,fOpen?'drink':'fridge',fOpen?'Uống nước ngọt':'Mở tủ lạnh');
 }
 
 // ---------- Ghế sofa ----------
@@ -779,7 +785,7 @@ function sofaBlock(){ // không đi xuyên ghế
   moveTo(s,lx,lz)}
 }
 function syncSit(){
- const b=$('bSit');b.hidden=!seat&&!nearSofa();setIcon(b,seat?'stand':'sofa',seat?'Đứng dậy':'Ngồi');
+ const b=$('bSit');if(!editing)b.hidden=!seat&&!nearSofa();setIcon(b,seat?'stand':'sofa',seat?'Đứng dậy':'Ngồi');
 }
 
 // ---------- Lơ (phấn đầu cơ) ----------
@@ -831,7 +837,7 @@ function updateChalk(dt){
  const size=Math.round(safeHit(c)*100)+'%';$('safe').style.width=$('safe').style.height=size;
  const mine=mode?chalk[me]:chalk[turn],b=$('bChalk'),t=chalkT?'🟦 Đang bôi…':mine>.99?'🟦 Lơ 100%':'🟦 Bôi lơ ('+Math.round(mine*100)+'%)';
  const label=t;
- b.hidden=state==='menu'||state==='lobby';b.style.opacity=canChalk()?'1':'.6';const key=(touch?'t':'d')+label;
+ if(!editing)b.hidden=state==='menu'||state==='lobby';b.style.opacity=canChalk()?'1':'.6';const key=(touch?'t':'d')+label;
  if(b.dataset.k!==key){b.dataset.k=key;
   if(touch){b.innerHTML=glyph('chalk')+'<small>'+(chalkT?'…':Math.round(mine*100)+'%')+'</small>';b.setAttribute('aria-label',label.replace('🟦 ',''))}
   else b.textContent=label}
@@ -1347,7 +1353,7 @@ function updateLobby(dt){
  if(!lobby)$('room').hidden=$('rank').hidden=$('fr').hidden=true;
  document.body.classList.toggle('lobby',lobby);document.body.classList.toggle('over',state==='over');
  const b=$('bFind'),t=state==='over'?'Về sảnh':!finding?'BẮT ĐẦU':finding<findFor?net&&net.room?(net.host?'Phòng '+net.room:'Đang vào phòng')+' ✕':'Đang ghép '+Math.floor(finding/60)+':'+String(Math.floor(finding%60)).padStart(2,'0')+' ✕':'✔ '+short(oppName);
- b.hidden=!(lobby||state==='over');if(b.textContent!==t)b.textContent=t;
+ if(!editing)b.hidden=!(lobby||state==='over');if(b.textContent!==t)b.textContent=t;
  if(!lobby||!finding)return;
  finding+=dt;
  if(finding>findFor+1.6){finding=0;reset()}
@@ -1542,14 +1548,14 @@ cv.addEventListener('pointermove',e=>{
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
  if(state==='lobby'){heroTurn+=dx*.01;return}
  if(drag.r){ // chuột phải: xoay màn hình, không đổi hướng đánh
-  if(state==='aim'||state==='strike'){lx-=dx*.004;ly=clamp(ly-dy*.004,-.9,.9)}
-  else{yaw-=dx*.004;pitch=clamp(pitch-dy*.004,-1.3,.8)}
+  if(state==='aim'||state==='strike'){lx-=dx*.004*cfg.rotate;ly=clamp(ly-dy*.004*cfg.rotate,-.9,.9)}
+  else{yaw-=dx*.004*cfg.rotate;pitch=clamp(pitch-dy*.004*cfg.rotate,-1.3,.8)}
   return;
  }
  const far=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0);if(far>6)drag.moved=true;
  if(drag.hold){if(far<20)return;cancel();drag.hold=false} // kéo đi thì hủy lực, quay lại ngắm
  if(state==='aim'){if(!charging)lx=ly=0,aim-=dx*(keys.ShiftLeft?.0005:.0035)}
- else if(state!=='strike'){yaw-=dx*.004;pitch=clamp(pitch-dy*.004,-1.3,.8)}
+ else if(state!=='strike'){yaw-=dx*.004*cfg.rotate;pitch=clamp(pitch-dy*.004*cfg.rotate,-1.3,.8)}
 });
 cv.addEventListener('pointerup',()=>{clearTimeout(holdT);if(drag&&drag.hold)release();drag=null});
 cv.addEventListener('pointercancel',()=>{clearTimeout(holdT);if(drag&&drag.hold)cancel();drag=null});
@@ -1710,7 +1716,7 @@ $('bFind').onclick=()=>{
 };
 function showMenu(open){$('menu').hidden=!open;$('bMenu').setAttribute('aria-expanded',open)}
 $('bMenu').onclick=()=>showMenu($('menu').hidden);
-$('menu').onclick=()=>showMenu(false);
+$('menu').onclick=()=>{if(!editing)showMenu(false)};
 cv.addEventListener('pointerdown',()=>showMenu(false));
 $('bNew').onclick=()=>{$('start').style.display='none';toLobby()};
 $('bCam').onclick=()=>{view=(view+1)%3;say('Góc nhìn thứ nhất: '+['đứng thẳng','hơi cúi','cúi thấp'][view])};
@@ -1786,13 +1792,19 @@ function goLandscape(){ // toàn màn hình và khóa ngang nếu máy cho phép
 $('bStart').addEventListener('click',()=>{if(touch)goLandscape()});
 $('bRotate').onclick=goLandscape;
 $('bRotate').hidden=!(document.documentElement.requestFullscreen&&screen.orientation&&screen.orientation.lock);
-function syncPad(){$('tAim').hidden=state!=='walk'||!!seat;$('actPad').hidden=!(state==='aim'||state==='strike')}
+function syncPad(){if(editing)return;$('tAim').hidden=state!=='walk'||!!seat;$('actPad').hidden=!(state==='aim'||state==='strike')}
 
 // ---------- Chỉnh nút ----------
-const ITEMS=['joy','tHit','tStop','tUp','tip'],ACTS={KeyW:'Đi tới',KeyS:'Đi lùi',KeyA:'Sang trái',KeyD:'Sang phải',KeyE:'Đánh / ngồi / tủ lạnh',Space:'Đánh',KeyQ:'Hủy lực',KeyC:'Đổi góc camera',KeyF:'Toàn màn hình'};
+const ITEMS=['joy','tAim','tHit','tStop','tUp','tip','bChalk','bDrink','bSit','bSmoke','bMenu','bNew','bCam','bSnd','bMusic','bFull','bKeys','bFind','bMode','bRoom','bShirt','bEmote','bShop','bRules','bRank','bFr','kindRank','kindCasual'],ACTS={KeyW:'Đi tới',KeyS:'Đi lùi',KeyA:'Sang trái',KeyD:'Sang phải',KeyE:'Đánh / ngồi / tủ lạnh',Space:'Đánh',KeyQ:'Hủy lực',KeyC:'Đổi góc camera',KeyF:'Toàn màn hình'};
 const defKeys=()=>Object.fromEntries(Object.keys(ACTS).map(a=>[a,a]));
 let cfg={};try{cfg=JSON.parse(localStorage.getItem('bida-nut'))||{}}catch(e){}
-cfg.keys=Object.assign(defKeys(),cfg.keys);cfg.pos=cfg.pos||{};cfg.k=cfg.k||1;cfg.size=cfg.size||{}; // cỡ riêng từng nút
+cfg.keys=Object.assign(defKeys(),cfg.keys);cfg.pos=cfg.pos||{};cfg.k=cfg.k||1;cfg.size=cfg.size||{};cfg.rotate=clamp(+cfg.rotate||1,.5,2);cfg.smooth=clamp(+cfg.smooth||9,2,18); // cỡ nút và chuyển động camera
+function cameraSettingsUI(){
+ $('rotateSpeed').value=Math.round(cfg.rotate*100);$('rotateVal').textContent=Math.round(cfg.rotate*100)+'%';
+ $('cameraSmooth').value=cfg.smooth;$('smoothVal').textContent=Math.round((cfg.smooth-2)/16*100)+'% · dịu hơn ← → bám nhanh hơn';
+}
+$('rotateSpeed').oninput=()=>{cfg.rotate=+$('rotateSpeed').value/100;cameraSettingsUI();save()};
+$('cameraSmooth').oninput=()=>{cfg.smooth=+$('cameraSmooth').value;cameraSettingsUI();save()};
 if(!cfg.land){cfg.pos={};cfg.land=1}
 let waiting='',editing=false,moving=null,picked='';
 const sizeOf=id=>cfg.size[id]||cfg.k;
@@ -1804,9 +1816,9 @@ const save=()=>{try{localStorage.setItem('bida-nut',JSON.stringify(cfg))}catch(e
 function canon(c){for(const a in cfg.keys)if(cfg.keys[a]===c)return a;return c in ACTS?'':c}
 function applyLayout(){
  for(const id of ITEMS){
+  const el=$(id);if(!el)continue;
   const p=touch&&cfg.pos[id];
-  for(const el of id==='tHit'?[$('tHit'),$('tAim')]:[$(id)])
-   Object.assign(el.style,{left:p?p[0]*100+'%':'',top:p?p[1]*100+'%':'',right:p?'auto':'',bottom:p?'auto':'',translate:p?'-50% -50%':'',scale:touch&&sizeOf(id)!==1?String(sizeOf(id)):''});
+  Object.assign(el.style,{position:p?'fixed':'',left:p?p[0]*100+'%':'',top:p?p[1]*100+'%':'',right:p?'auto':'',bottom:p?'auto':'',translate:p?'-50% -50%':'',zIndex:p?'5':'',scale:touch&&sizeOf(id)!==1?String(sizeOf(id)):''});
  }
 }
 function showKeys(){
@@ -1826,7 +1838,14 @@ addEventListener('keydown',e=>{
  if(c!=='Escape'){const other=Object.keys(ACTS).find(a=>cfg.keys[a]===c);if(other)cfg.keys[other]=cfg.keys[waiting];cfg.keys[waiting]=c;save()}
  waiting='';for(const k in keys)keys[k]=false;showKeys();
 },true);
-function setEdit(on){editing=on;moving=null;picked='';mark();document.body.classList.toggle('edit',on);$('editBar').hidden=!on;cancel()}
+let editHidden=null;
+function setEdit(on){
+ if(editing===on)return;
+ editing=on;moving=null;picked='';
+ if(on){editHidden=new Map(ITEMS.map(id=>[id,$(id).hidden]));for(const id of ITEMS)$(id).hidden=false;$('actPad').hidden=false;showMenu(true)}
+ else{for(const[id,hidden]of editHidden||[])$(id).hidden=hidden;editHidden=null;showMenu(false)}
+ document.body.classList.toggle('edit',on);$('editBar').hidden=!on;cancel();mark();applyLayout();
+}
 $('editBar').onclick=e=>{
  const v=e.target.dataset.e;if(!v)return;
  if(v==='ok')setEdit(false);
@@ -1836,14 +1855,14 @@ $('editBar').onclick=e=>{
  applyLayout();save();
 };
 for(const type of['pointerdown','click'])addEventListener(type,e=>{
- const el=editing&&e.target.closest('#joy,#tHit,#tStop,#tUp,#tip');
+ const el=editing&&e.target.closest(ITEMS.map(id=>'#'+id).join(','));
  if(!el){if(editing&&type==='pointerdown'&&!e.target.closest('#editBar')){picked='';mark()}return}
  e.stopPropagation();e.preventDefault();if(type==='pointerdown'){moving=picked=el.id;mark()}
 },true);
 addEventListener('pointermove',e=>{if(moving){cfg.pos[moving]=[clamp(e.clientX/innerWidth,.08,.92),clamp(e.clientY/innerHeight,.12,.88)];applyLayout()}});
 for(const type of['pointerup','pointercancel'])addEventListener(type,()=>{if(moving){moving=null;save()}});
 $('bKeys').onclick=()=>{if(touch)setEdit(true);else{$('keyPanel').hidden=false;showKeys()}};
-applyLayout();showKeys();
+cameraSettingsUI();applyLayout();showKeys();
 
 // ---------- Vòng lặp ----------
 function walk(dt){
@@ -1868,7 +1887,7 @@ function updateCamera(dt){
   const b=balls[turn],h=[1.65,1.42,1.18][view],back=[.8,.7,.62][view];
   want.set(b.x+Math.sin(aim)*back,h,b.z+Math.cos(aim)*back);ty=aim+lx;tp=-Math.atan((h-BY)/(back+.35))+.07+ly;
  }else want.set(pos.x,seat?1.22:1.65,pos.z);
- const k=1-Math.exp(-9*dt);
+ const k=1-Math.exp(-cfg.smooth*dt);
  camera.position.lerp(want,k);
  camera.rotation.y+=Math.atan2(Math.sin(ty-camera.rotation.y),Math.cos(ty-camera.rotation.y))*k;
  camera.rotation.x+=(tp+kick*.025-camera.rotation.x)*Math.min(1,k*2);
@@ -1897,6 +1916,16 @@ function updateCue(){
   cue.lookAt(camera.localToWorld(tmp.set(.34,-.4,.05)));
  }
 }
+let wakeLock=null,wakePending=false,wakeFailed=false;
+async function syncWakeLock(){
+ const active=touch&&!['menu','lobby','over'].includes(state)&&document.visibilityState==='visible';
+ if(!active){const old=wakeLock;wakeLock=null;wakeFailed=false;if(old)try{await old.release()}catch(e){}return}
+ if(!navigator.wakeLock||wakeLock||wakePending||wakeFailed)return;
+ wakePending=true;
+ try{const lock=await navigator.wakeLock.request('screen');if(!touch||['menu','lobby','over'].includes(state)||document.visibilityState!=='visible')await lock.release();else{wakeLock=lock;lock.addEventListener('release',()=>{if(wakeLock===lock)wakeLock=null})}}
+ catch(e){wakeFailed=true}finally{wakePending=false}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wakeFailed=false;syncWakeLock()});
 let last=performance.now(),acc=0;
 const portrait=matchMedia('(orientation:portrait)');
 function loop(now){
@@ -1929,7 +1958,7 @@ function loop(now){
  if(!isAI()&&((charging&&power>.75)||(state==='roll'&&touched.size===1)))feel('nervous',.2);
  updateCamera(dt);updateFridge(dt);updateChalk(dt);updateSmoke(dt);updateCue();
  $('pct').textContent=Math.round(power*100)+'%';$('fill').style.width=power*100+'%';
- syncPad();syncSit();updateLobby(dt);
+ syncPad();syncSit();updateLobby(dt);syncWakeLock();
  if(state!=='aim'&&state!=='strike'&&state!=='aiAim')power=0;
  animatePeople(dt,now/1000);animateHero(dt,now/1000);aiChalk();
  renderer.render(scene,camera);
