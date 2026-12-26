@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Cue Club</title>
-<meta name="theme-color" content="#0f1a16">
+<link rel="icon" href="cue-club-logo.png" type="image/png">
+<meta name="theme-color" content="#c8f2c5">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,6 +14,15 @@
 :root{--bg:#0f1a16;--ink:#f1ead8;--gold:#d9a441;--line:#ffffff24}
 *{margin:0;padding:0;box-sizing:border-box}
 body{overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.45 "Be Vietnam Pro",system-ui,sans-serif;user-select:none}
+#splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;background:#c8f2c5;color:#163b20;text-align:center;transition:opacity .4s ease}
+#splash.hide{opacity:0;pointer-events:none}
+#splash img{display:block;width:min(72vw,58vh,390px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:24px;box-shadow:0 14px 42px #12451e38}
+#splash p{font-size:15px;font-weight:700;letter-spacing:.02em}
+#loadTrack{width:min(260px,68vw);height:9px;overflow:hidden;border-radius:99px;background:#163b2026;box-shadow:inset 0 1px 3px #163b2029}
+#loadFill{width:38%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#3cba55,#92e47d);animation:loadmove 1.15s ease-in-out infinite}
+#splash.ready #loadFill{width:100%;animation:none;transition:width .28s ease}
+@keyframes loadmove{0%{transform:translateX(-105%)}100%{transform:translateX(265%)}}
+@media(prefers-reduced-motion:reduce){#splash,#loadFill{transition:none;animation:none}#loadFill{width:100%}}
 canvas{display:block;touch-action:none;cursor:ew-resize}
 #ball{touch-action:none}
 .box{position:fixed;background:#0b1410d9;border:1px solid var(--line);border-radius:10px;padding:8px 14px}
@@ -239,6 +249,7 @@ body.touch #tip{top:calc(56px + var(--st))}
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-live="polite"><img src="cue-club-logo.png" alt="Cue Club"><p>Đang tải vào game…</p><div id="loadTrack"><div id="loadFill"></div></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" stroke="#14100a" stroke-width="1.5" stroke-linejoin="round">
 <symbol id="w-shirt" viewBox="0 0 32 32"><path d="M11 4L2 9l3 8 4-2v13h14V15l4 2 3-8-9-5c-1 4-9 4-10 0z"/></symbol>
 <symbol id="w-emote" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M11 12h.01M21 12h.01" stroke-width="3.5"/><path d="M9 19q2 6 7 6t7-6z"/></symbol>
@@ -373,7 +384,7 @@ const glyph=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+PATHS[n]+'</svg>';
 function setIcon(b,n,label){if(b.dataset.ic===n)return;b.dataset.ic=n;b.innerHTML=glyph(n);b.title=label;b.setAttribute('aria-label',label)}
 "use strict";
 const $=id=>document.getElementById(id);
-if(!window.THREE){$('start').style.display='flex';$('start').innerHTML='<h1>Không tải được Three.js</h1><p>Hãy kiểm tra kết nối mạng rồi tải lại trang.</p>';throw 0}
+if(!window.THREE){$('splash').remove();$('start').style.display='flex';$('start').innerHTML='<h1>Không tải được Three.js</h1><p>Hãy kiểm tra kết nối mạng rồi tải lại trang.</p>';throw 0}
 const R=.03075,HW=1.1,HL=.71,TY=.8,BY=TY+R,G=9.81;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -1927,6 +1938,7 @@ function loop(now){
 camera.position.set(-2.2,1.65,0);
 camera.rotation.y=-Math.PI/2;
 hud();showStat();showMode();toLobby();requestAnimationFrame(loop);
+setTimeout(()=>{$('splash').classList.add('ready');setTimeout(()=>{$('splash').classList.add('hide');setTimeout(()=>$('splash').remove(),450)},320)},650);
 </script>
 </body>
 </html>
