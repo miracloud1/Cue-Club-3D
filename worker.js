@@ -11,7 +11,7 @@ const cleanName = value => [...String(value || '').replace(/[<>\u0000-\u001f]/g,
 const cleanUser = value => String(value || '').trim();
 const passwordHash = async (password, salt) => {
   const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
-  return b64(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: unb64(salt), iterations: 120000}, key, 256));
+  return b64(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: unb64(salt), iterations: 100000}, key, 256));
 };
 const same = (a, b) => { if (a.length !== b.length) return false; let diff = 0; for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i); return diff === 0; };
 const newId = () => crypto.randomUUID();
