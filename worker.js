@@ -56,7 +56,8 @@ async function handler(request, env) {
     const legacy = body.legacy || {}, rp = Math.max(0, Math.min(99999, Math.floor(Number(legacy.rp) || 0))), wins = Math.max(0, Math.min(999999, Math.floor(Number(legacy.wins) || 0)));
     const exists = await env.DB.prepare('SELECT 1 FROM users WHERE username=? COLLATE NOCASE').bind(username).first(); if (exists) return fail(409, 'exists');
     const admin = await env.DB.prepare("SELECT 1 FROM users WHERE role='admin' LIMIT 1").first();
-    const bootstrap = String(body.bootstrap || ''), isAdmin = !admin && env.BOOTSTRAP_TOKEN && same(bootstrap, env.BOOTSTRAP_TOKEN);
+    const bootstrap = String(body.bootstrap || ''), isAdmin = !admin && !!env.BOOTSTRAP_TOKEN && same(bootstrap, env.BOOTSTRAP_TOKEN);
+    if (!admin && bootstrap && !isAdmin) return fail(403, 'bootstrap');
     const salt = b64(crypto.getRandomValues(new Uint8Array(16))), hash = await passwordHash(password, salt), userId = newId();
     let playerId = /^\d{8}$/.test(String(legacy.pid || '')) ? String(legacy.pid) : '';
     if (playerId && await env.DB.prepare('SELECT 1 FROM users WHERE player_id=?').bind(playerId).first()) playerId = '';

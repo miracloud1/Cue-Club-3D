@@ -2052,7 +2052,7 @@ $('authCard').addEventListener('submit',async e=>{
   }
   $('authPassword').value='';$('authCode').value='';
  }catch(err){
-  authMessage(err.status===401?'Tên đăng nhập hoặc mật khẩu chưa đúng.':err.status===409?'Tên đăng nhập đã được dùng.':err.status===429?'Thử lại sau vài phút.':err.message==='username'?'Tên đăng nhập dùng 3–24 ký tự: chữ, số, dấu chấm, gạch dưới hoặc gạch ngang.':err.message==='password'?'Mật khẩu cần từ 8 ký tự.':err.message==='auth'?'Phiên đăng nhập hết hạn, hãy đăng nhập lại.':err.message==='server'?'Máy chủ đang bận, thử lại sau.':'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.');
+  authMessage(err.status===401?'Tên đăng nhập hoặc mật khẩu chưa đúng.':err.status===403&&err.message==='bootstrap'?'Mã quản trị chưa đúng. Hãy dán đầy đủ mã được cung cấp.':err.status===409?'Tên đăng nhập đã được dùng.':err.status===429?'Thử lại sau vài phút.':err.message==='username'?'Tên đăng nhập dùng 3–24 ký tự: chữ, số, dấu chấm, gạch dưới hoặc gạch ngang.':err.message==='password'?'Mật khẩu cần từ 8 ký tự.':err.message==='auth'?'Phiên đăng nhập hết hạn, hãy đăng nhập lại.':err.message==='server'?'Máy chủ đang bận, thử lại sau.':'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.');
  }finally{submit.disabled=false}
 });
 async function authBoot(){
