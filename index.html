@@ -783,9 +783,15 @@ function ballTex(base,dot){
  for(let i=0;i<4;i++){g.beginPath();g.arc(16+i*32,i%2?22:42,4,0,7);g.fill()}
  const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;
 }
-// Vị trí đề-pa 3 băng: hai bi cái cách băng dọc 30 cm, bi đỏ ở điểm đầu bàn.
-const START_LINE=-HW/2,TOP_SPOT=HW/2,CUE_START_Z=HL-.30,YELLOW_START_Z=.11;
-const START=[[START_LINE,CUE_START_Z],[START_LINE,YELLOW_START_Z],[TOP_SPOT,0]];
+const W=2*HL,L=2*HW;
+const offset=W*18.25/142;
+const dePa={
+ red:{x:0,z:-L/4},
+ yellow:{x:0,z:L/4},
+ white:{x:offset,z:L/4},
+};
+// The supplied layout uses Z for table length; the game uses X.
+const START=[dePa.white,dePa.yellow,dePa.red].map(({x,z})=>[-z,x]);
 const ballEnv=(()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#14110f';g.fillRect(0,0,256,128);g.fillStyle='#fff';g.fillRect(36,8,70,20);g.fillRect(164,8,70,20);g.fillStyle='#ffb648';g.fillRect(0,54,256,3);const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;return t})(); // bi phản chiếu đèn bàn và LED
 const balls=[['#f4f1e6','#c22'],['#f0bc18','#222'],['#b81d1d','#fff']].map(([a,b])=>{
  const m=add(new THREE.SphereGeometry(R,48,32),new THREE.MeshPhongMaterial({map:ballTex(a,b),shininess:240,specular:0xaaaaaa,envMap:ballEnv,combine:THREE.AddOperation,reflectivity:.2}),0,BY,0);
