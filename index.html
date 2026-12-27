@@ -964,7 +964,7 @@ function smoke(p,dt,idle,manual=false,active=false){
  cig.visible=!!smokeT;if(!smokeT)return;
  // mỗi nhịp 4,5 giây: đưa lên miệng, rít, hạ tay, nhả khói
  const c=smokeT%4.5,w=clamp(Math.min(c/.7,(2.5-c)/.6),0,1),out=c>2.6&&c<3.8;
- if(w>.01){reach(p,0,p.head.localToWorld(V3(.035,-.075,.155)),V3(.7,-.7,.2),w);p.root.updateMatrixWorld(true)}
+ if(w>.01){reach(p,0,p.head.localToWorld(V3(.1,-.075,.13)),V3(.9,-.35,.35),w);p.root.updateMatrixWorld(true)}
  const mouth=p.head.localToWorld(V3(.012,-.05,.118)),fwd=V3(0,0,1).applyQuaternion(p.head.getWorldQuaternion(cig.quaternion));
  cig.position.copy(p.arms[0].b.localToWorld(V3(0,-.3,0)).lerp(mouth,w));cig.updateMatrixWorld(true);
  ember.color.setHex(c>.7&&c<1.9?0xff8a1f:0xaa3a10);
