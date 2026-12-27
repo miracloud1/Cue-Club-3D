@@ -47,18 +47,19 @@ async function handler(request, env) {
     return json({setupNeeded: !admin});
   }
   if (path === '/api/game' && request.method === 'GET' && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
-    if (!await getUser(request, env)) return fail(401, 'auth');
+    const u = await getUser(request, env); if (!u) return fail(401, 'auth');
+    const headers = new Headers(request.headers); headers.set('x-cue-user', u.user_id);
     const id = env.GAME_MATCH.idFromName('cue-club-global-matchmaker');
-    return env.GAME_MATCH.get(id).fetch(request);
+    return env.GAME_MATCH.get(id).fetch(new Request(request, {headers}));
   }
   if (path === '/api/register' && request.method === 'POST') {
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-    if (!await rateLimit(env, 'register:' + await digest(ip), 8, 3600)) return fail(429, 'too_many');
+    if (!await rateLimit(env, 'register:' + await digest(ip), 30, 3600)) return fail(429, 'too_many');
     let body; try { body = await request.json(); } catch { return fail(400, 'invalid'); }
     const username = cleanUser(body.username), password = String(body.password || ''), name = cleanName(body.name);
     if (!/^[A-Za-z0-9_.-]{3,24}$/.test(username)) return fail(400, 'username');
     if (password.length < 8 || password.length > 128) return fail(400, 'password');
-    const legacy = body.legacy || {}, rp = Math.max(0, Math.min(99999, Math.floor(Number(legacy.rp) || 0))), wins = Math.max(0, Math.min(999999, Math.floor(Number(legacy.wins) || 0)));
+    const legacy = body.legacy || {}, rp = 0, wins = Math.max(0, Math.min(999999, Math.floor(Number(legacy.wins) || 0)));
     const exists = await env.DB.prepare('SELECT 1 FROM users WHERE username=? COLLATE NOCASE').bind(username).first(); if (exists) return fail(409, 'exists');
     const admin = await env.DB.prepare("SELECT 1 FROM users WHERE role='admin' LIMIT 1").first();
     const bootstrap = String(body.bootstrap || ''), isAdmin = !admin && !!env.BOOTSTRAP_TOKEN && same(bootstrap, env.BOOTSTRAP_TOKEN);
@@ -145,8 +146,8 @@ async function handler(request, env) {
   }
   if (path === '/api/profile' && request.method === 'PUT') {
     let body; try { body = await request.json(); } catch { return fail(400, 'invalid'); }
-    const name = cleanName(body.name), rp = Math.max(0,Math.min(99999,Math.floor(Number(body.rp)||0))), wins = Math.max(0,Math.min(999999,Math.floor(Number(body.wins)||0)));
-    await env.DB.prepare('UPDATE users SET display_name=?,rank_points=?,wins=?,updated_at=? WHERE user_id=?').bind(name,rp,wins,now,user.user_id).run();
+    const name = cleanName(body.name), wins = Math.max(0,Math.min(999999,Math.floor(Number(body.wins)||0)));
+    await env.DB.prepare('UPDATE users SET display_name=?,wins=?,updated_at=? WHERE user_id=?').bind(name,wins,now,user.user_id).run();
     return json({ok:true});
   }
   if (path === '/api/presence' && request.method === 'PUT') {
@@ -180,7 +181,7 @@ export class GameMatch {
   fetch(request) {
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response('WebSocket required', {status:426});
     const pair = new WebSocketPair(), client = pair[0], ws = pair[1]; ws.accept();
-    const rec = {ws, room:null, other:null, info:null, closed:false};
+    const rec = {ws, room:null, other:null, info:null, closed:false, uid:request.headers.get('x-cue-user'), seen:Date.now()};
     ws.addEventListener('message', event => this.message(rec, event.data));
     ws.addEventListener('close', () => this.remove(rec));
     ws.addEventListener('error', () => this.remove(rec));
@@ -189,6 +190,8 @@ export class GameMatch {
   message(rec, raw) {
     if (rec.closed || typeof raw !== 'string' || raw.length > 64000) return;
     let msg; try { msg = JSON.parse(raw); } catch { return; }
+    rec.seen = Date.now();
+    if (msg.t === 'result') return this.claim(rec, msg.winner);
     if (!rec.room) {
       if (msg.t !== 'join' || rec.info) return;
       rec.info = {
@@ -199,8 +202,8 @@ export class GameMatch {
         look:String(msg.info?.look || '').slice(0,40), toc:msg.info?.toc || {}, bet:!!msg.info?.bet
       };
       if (msg.mode === 'rank') {
-        while (this.queue.length && this.queue[0].closed) this.queue.shift();
-        const waiting = this.queue.shift();
+        const i = this.queue.findIndex(w => !w.closed && w.uid !== rec.uid); // không tự ghép với chính mình
+        const waiting = i < 0 ? null : this.queue.splice(i, 1)[0];
         if (!waiting) { this.queue.push(rec); this.send(rec,{t:'waiting'}); return; }
         return this.pair(waiting,rec,'rank-'+crypto.randomUUID(),false);
       }
@@ -221,9 +224,21 @@ export class GameMatch {
   pair(a,b,code,privateRoom) {
     a.room=b.room=code;a.other=b;b.other=a;
     const room={host:a,guest:b,privateRoom};this.rooms.set(code,room);
+    if (!privateRoom) { a.match=b.match={uids:[a.uid,b.uid],claims:[],done:false}; a.seat=0; b.seat=1; a.seen=b.seen=Date.now(); }
     const target=a.info.target;
     this.send(a,{t:'matched',privateRoom,code:privateRoom?code:null,me:0,target,opponent:b.info});
     this.send(b,{t:'matched',privateRoom,code:privateRoom?code:null,me:1,target,opponent:a.info});
+  }
+  claim(rec, winner) {
+    const m = rec.match; if (!m || m.done || (winner !== 0 && winner !== 1)) return;
+    m.claims[rec.seat] = winner;
+    if (winner !== rec.seat) return this.settle(m, winner); // tự nhận thua: chốt ngay
+    if (m.claims[1 - rec.seat] === 1 - rec.seat) m.done = true; // cả hai cùng nhận thắng: huỷ
+  }
+  async settle(m, winner) {
+    if (m.done) return; m.done = true;
+    const now = Math.floor(Date.now()/1000), q = (d, id) => this.env.DB.prepare('UPDATE users SET rank_points=MAX(0,MIN(99999,rank_points+?)),updated_at=? WHERE user_id=?').bind(d, now, id);
+    try { await this.env.DB.batch([q(30, m.uids[winner]), q(-15, m.uids[1 - winner])]); } catch (e) { console.error('rank', e); }
   }
   remove(rec) {
     if (rec.closed) return; rec.closed=true;
@@ -232,6 +247,11 @@ export class GameMatch {
       const room=this.rooms.get(rec.room);
       if (room && (room.host===rec || room.guest===rec)) this.rooms.delete(rec.room);
       const other=rec.other;rec.other=null;
+      const m=rec.match;
+      if (m && !m.done && m.claims[rec.seat]===undefined) { // rời hoặc mất mạng giữa trận
+        const loser = other && Date.now()-other.seen > 15000 ? other.seat : rec.seat;
+        this.settle(m, 1 - loser);
+      }
       if (other && !other.closed) { other.other=null;other.room=null;this.send(other,{t:'bye'}); }
     }
   }
