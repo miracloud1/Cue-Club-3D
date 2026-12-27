@@ -783,13 +783,20 @@ function ballTex(base,dot){
  for(let i=0;i<4;i++){g.beginPath();g.arc(16+i*32,i%2?22:42,4,0,7);g.fill()}
  const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;
 }
-// Vị trí khai cuộc 3 bi: hai bi chủ cân đối phía đầu bàn, bi đỏ ở điểm giữa phía cuối bàn.
-const START=[[-.45,.20],[.45,.20],[0,-.40]];
+// Vị trí đề-pa 3 băng: hai bi cái cách băng dọc 30 cm, bi đỏ ở điểm đầu bàn.
+const START_LINE=-HW/2,TOP_SPOT=HW/2,CUE_START_Z=HL-.30;
+const START=[[START_LINE,CUE_START_Z],[START_LINE,-CUE_START_Z],[TOP_SPOT,0]];
 const ballEnv=(()=>{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#14110f';g.fillRect(0,0,256,128);g.fillStyle='#fff';g.fillRect(36,8,70,20);g.fillRect(164,8,70,20);g.fillStyle='#ffb648';g.fillRect(0,54,256,3);const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;return t})(); // bi phản chiếu đèn bàn và LED
 const balls=[['#f4f1e6','#c22'],['#f0bc18','#222'],['#b81d1d','#fff']].map(([a,b])=>{
  const m=add(new THREE.SphereGeometry(R,48,32),new THREE.MeshPhongMaterial({map:ballTex(a,b),shininess:240,specular:0xaaaaaa,envMap:ballEnv,combine:THREE.AddOperation,reflectivity:.2}),0,BY,0);
  m.castShadow=true;return{m,x:0,z:0,vx:0,vz:0,wx:0,wy:0,wz:0};
 });
+function placeBreakBalls(){
+ balls.forEach((b,i)=>{
+  const [x,z]=START[i];Object.assign(b,{x,z,vx:0,vz:0,wx:0,wy:0,wz:0});
+  b.m.position.set(x,BY,z);b.m.quaternion.identity();
+ });
+}
 
 {const rt=new THREE.WebGLCubeRenderTarget(lite?128:256),cc=new THREE.CubeCamera(.01,30,rt);cc.position.set(0,TY+.3,0);scene.add(cc);
  balls.forEach(b=>b.m.visible=false);cc.update(renderer,scene);ccGlass.envMap=rt.texture;ccGlass.needsUpdate=true;balls.forEach(b=>{b.m.visible=true;b.m.material.envMap=rt.texture;b.m.material.needsUpdate=true})} // bi phản chiếu chính căn phòng
@@ -1304,7 +1311,7 @@ function hud(){
  $('msg').style.top=rows>2?36+rows*13.2+'px':''; // đẩy thông báo xuống dưới bảng điểm$('face').textContent=mode?short(oppName):'Người chơi '+(2-turn);
 }
 function reset(){
- balls.forEach((b,i)=>{Object.assign(b,{x:START[i][0],z:START[i][1],vx:0,vz:0,wx:0,wy:0,wz:0});b.m.quaternion.identity()});
+ placeBreakBalls();
  score=[0,0];turn=0;state='walk';ranked=!!net&&!net.room;if(ranked)markRanked();$('clock').textContent='';charging=false;power=0;target=net?net.target:+$('target').value;mode=matchMode;names[me]=short(myName());names[1-me]=short(oppName);names[0]+=' (bi trắng)';names[1]+=' (bi vàng)';note('');dress(people[0],mode?null:worn);botToc=null;dress(people[1],net?net.look:mode?botStyle():null);placeBet();
  seat=null;mySmoke=0;smokeT=0;smokeWait=4;pos.x=net&&me===1?2.2:-2.2;pos.z=0;yaw=net&&me===1?Math.PI/2:-Math.PI/2;pitch=-.4;opening=true;setTip(0,0);hud();aim=-Math.PI/2;startTurn((ranked&&Number.isFinite(net.opp?.rp)?'Đối thủ: '+RANKS[Math.max(0,RANKS.filter(r=>net.opp.rp>=r[1]).length-1)][0]+' '+net.opp.rp+' điểm. ':'')+'Đề-pa: phải chạm bi đỏ trước.');watchSpot();pa=pt+1.5;feel('',0);streak=0;cans.forEach(c=>c.visible=true);chalk=[1,1];chalkT=0;placeChalk();
 }
@@ -1816,7 +1823,7 @@ function lost(s,quit){
 function toLobby(){
  if(net&&!inRanked()&&state!=='over'&&state!=='lobby')netSend({t:'bye',quit:1});
  pot=null;netClose();me=0;$('msg').classList.remove('note');state='lobby';finding=0;cancel();seat=null;mySmoke=0;turn=0;mode=0;chalk=[1,1];chalkT=0;
- balls.forEach((b,i)=>{Object.assign(b,{x:START[i][0],z:START[i][1],vx:0,vz:0,wx:0,wy:0,wz:0});b.m.quaternion.identity()});
+ placeBreakBalls();
  pos.x=-2.2;pos.z=0;yaw=-Math.PI/2;pitch=-.25;
  say('Sảnh game: đi dạo, ngồi sofa, uống nước… rồi bấm "Tìm trận".');
 }
